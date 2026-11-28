@@ -1,7 +1,7 @@
 import test, { describe } from "node:test"
 import assert from "node:assert"
 import fs from "node:fs"
-import {
+import WeeklyNews, {
   byDate,
   card,
   dayLabel,
@@ -617,5 +617,77 @@ describe("monthWeeks", () => {
     assert.throws(() => monthWeeks("2026-13"), /달이 아니다/)
     assert.throws(() => monthWeeks("2026-w06"), /달이 아니다/)
     assert.throws(() => monthWeeks("2026-2"), /달이 아니다/)
+  })
+})
+
+// 브라우저 스크립트가 seam이다. 가짜 document로 스크립트를 돌려 처리기를 받아 두고, 원문 이미지의 상태와
+// error를 흉내 내 이미지 칸의 hidden을 본다.
+describe("주간 소식 스크립트의 이미지 숨김", () => {
+  const script = WeeklyNews().externalResources().js[0].script
+
+  // inCard가 거짓이면 카드 밖의 요소다. cell은 이미지를 감싼 이미지 칸이다.
+  class FakeImage {
+    complete: boolean
+    naturalWidth: number
+    inCard: boolean
+    cell = {
+      hidden: false,
+      setAttribute: (name: string) => (this.cell.hidden ||= name === "hidden"),
+    }
+    constructor(complete = false, naturalWidth = 0, inCard = true) {
+      this.complete = complete
+      this.naturalWidth = naturalWidth
+      this.inCard = inCard
+    }
+    matches = (selector: string) => this.inCard && selector === ".news-card-image img"
+    closest = (selector: string) =>
+      this.inCard && selector === ".news-card-image" ? this.cell : null
+  }
+
+  // images는 스크립트가 돌 때 문서에 있는 원문 이미지다.
+  function run(images: FakeImage[]) {
+    const listeners: { type: string; fn: (event: unknown) => void; options: unknown }[] = []
+    const document = {
+      addEventListener: (type: string, fn: (event: unknown) => void, options?: unknown) =>
+        listeners.push({ type, fn, options }),
+      querySelectorAll: (selector: string) => (selector === ".news-card-image img" ? images : []),
+    }
+    new Function("document", "location", script)(document, { hash: "", search: "" })
+    const errors = listeners.filter((listener) => listener.type === "error")
+    return { errors, fail: (target: unknown) => errors.forEach(({ fn }) => fn({ target })) }
+  }
+
+  test("스크립트가 돌기 전에 이미 실패한 이미지의 칸을 숨긴다", () => {
+    const failed = new FakeImage(true, 0)
+    const loaded = new FakeImage(true, 640)
+    const pending = new FakeImage(false, 0)
+    run([failed, loaded, pending])
+    assert.deepStrictEqual(
+      [failed, loaded, pending].map((image) => image.cell.hidden),
+      [true, false, false],
+    )
+  })
+
+  test("error 처리기 하나를 document에 캡처 단계로 건다", () => {
+    const { errors } = run([new FakeImage(), new FakeImage()])
+    assert.strictEqual(errors.length, 1)
+    assert.strictEqual(errors[0].options, true)
+  })
+
+  // 팝오버(링크 미리보기)가 끼워 넣은 카드처럼, 스크립트가 돈 뒤 문서에 들어온 이미지다.
+  test("스크립트가 돈 뒤 들어온 카드 이미지가 실패하면 그 칸을 숨긴다", () => {
+    const page = run([])
+    const later = new FakeImage()
+    page.fail(later)
+    assert.strictEqual(later.cell.hidden, true)
+  })
+
+  test("카드 밖 요소의 error는 건드리지 않는다", () => {
+    const page = run([])
+    const other = new FakeImage(false, 0, false)
+    page.fail(other)
+    assert.strictEqual(other.cell.hidden, false)
+    assert.doesNotThrow(() => page.fail(undefined))
+    assert.doesNotThrow(() => page.fail({}))
   })
 })
