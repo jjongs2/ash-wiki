@@ -1,6 +1,10 @@
 import test, { describe } from "node:test"
 import assert from "node:assert"
-import { checkProcedure, sources, type Access } from "./procedure"
+import fs from "node:fs"
+import path from "node:path"
+import { repoRoot } from "../../../tools/repo"
+import { OUTLETS } from "./check"
+import { checkProcedure, sources, tagZones, uncoveredZones, type Access } from "./procedure"
 
 // npx tsx --test .claude/skills/wiki-news/procedure.test.ts
 
@@ -167,5 +171,34 @@ describe("절차 검사", () => {
     assert.deepStrictEqual(report.direct, [
       "KISA: 뉴스룸 https://www.kisa.or.kr/401 Node fetch, 그 주 2건",
     ])
+  })
+})
+
+describe("구역 질의 검사", () => {
+  const zones = ["applications", "hardware", "network", "platform", "security", "sw-engineering"]
+
+  test("구역 열에 그 이름을 단 줄이 없는 구역이 걸리고, 전체만 단 줄은 세지 않는다", () => {
+    // 픽스처의 매체 목록은 network, security, 기타를 달고, 검색 질의는 전체(arXiv)와 network만 단다.
+    assert.deepStrictEqual(uncoveredZones(outletsMd, zones), [
+      "applications",
+      "hardware",
+      "platform",
+      "sw-engineering",
+    ])
+  })
+
+  test("여러 구역을 단 줄은 그 구역을 모두 덮는다", () => {
+    const md = outletsMd.replace(
+      "- **Google News network** (network):",
+      "- **Google News network** (network, hardware, applications, 기타):",
+    )
+    assert.deepStrictEqual(uncoveredZones(md, ["applications", "hardware", "network"]), [])
+  })
+
+  test("이 브랜치의 매체 목록으로는 걸리는 구역이 없다", () => {
+    const md = fs.readFileSync(path.join(repoRoot, OUTLETS), "utf8")
+    const real = tagZones(path.join(repoRoot, "content", "tags"))
+    assert.ok(real.includes("applications") && !real.includes("index"))
+    assert.deepStrictEqual(uncoveredZones(md, real), [])
   })
 })

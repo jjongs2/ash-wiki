@@ -1,7 +1,9 @@
 // 소식 조사의 절차 검사(SKILL.md의 3. 찾기와 9. PR). 조사 에이전트의 접속 기록(작업 폴더의 out/*-access.jsonl)을
 // 매체 목록과 검색 질의(outlets.md)에 대 보고, 기록이 없거나 이유 없이 열지 않은 곳이 있으면 exit 1이다. 기록의
-// 꼴은 researcher.md에 있다.
+// 꼴은 researcher.md에 있다. --zones는 조사 에이전트를 띄우기 전의 구역 질의 검사(3. 찾기)다. 구역 열에 그 이름을
+// 직접 단 줄이 없는 구역을 내고, 있으면 exit 1이다. 절차 검사의 exit와는 따로다.
 // 사용: npx tsx .claude/skills/wiki-news/procedure.ts <작업 폴더> <주차나 달>...
+//       npx tsx .claude/skills/wiki-news/procedure.ts --zones
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -43,7 +45,7 @@ export interface ProcedureReport {
 
 const QUERIES = "## 검색 질의"
 // 검색 질의 절의 질의 줄(`- **이름** (구역): …`). 같은 절의 설명 줄(`- **arXiv**: …`)에는 구역이 없다.
-const QUERY_LINE = /^- \*\*(.+?)\*\* \([^)]*\): /
+const QUERY_LINE = /^- \*\*(.+?)\*\* \(([^)]*)\): /
 const FREE_SEARCH = "자유 검색"
 const WEEK_DATE = "<월요일>"
 
@@ -61,6 +63,42 @@ export function sources(markdown: string): Source[] {
     if (match) queries.push({ name: match[1], perWeek: true })
   }
   return [...listed, ...queries]
+}
+
+/** 매체 목록과 검색 질의의 줄마다 구역 열에 단 이름(`network, 기타` → network, 기타). */
+export function zoneLabels(markdown: string): string[][] {
+  const split = (cell: string) =>
+    cell
+      .split(",")
+      .map((zone) => zone.trim())
+      .filter(Boolean)
+  const listed = tableRows(markdown, LISTED).map(([, zones = ""]) => split(zones))
+  let inside = false
+  const queries: string[][] = []
+  for (const line of markdown.split("\n")) {
+    if (line.startsWith("## ")) inside = line.trim() === QUERIES
+    const match = inside && line.match(QUERY_LINE)
+    if (match) queries.push(split(match[2]))
+  }
+  return [...listed, ...queries]
+}
+
+/**
+ * 구역 질의 검사(3. 찾기): 구역 가운데 매체 목록과 검색 질의의 구역 열에 그 이름을 직접 단 줄이 없는 것.
+ * `전체`만 단 줄은 어느 구역도 덮지 않는다. 라벨만 보고, 질의가 구역의 주제를 덮는지는 보지 않는다.
+ */
+export function uncoveredZones(markdown: string, zones: string[]): string[] {
+  const labelled = new Set(zoneLabels(markdown).flat())
+  return zones.filter((zone) => !labelled.has(zone))
+}
+
+/** 구역: `index.md`를 뺀 `content/tags/*.md`의 파일 이름. */
+export function tagZones(tagsDir: string): string[] {
+  return fs
+    .readdirSync(tagsDir)
+    .filter((file) => file.endsWith(".md") && file !== "index.md")
+    .map((file) => file.slice(0, -".md".length))
+    .sort()
 }
 
 export function checkProcedure(input: {
@@ -121,10 +159,19 @@ export function readAccess(folder: string): Access[] {
     .flatMap((file) => readJsonl<Access>(path.join(dir, file)))
 }
 
+function zonesMain(): number {
+  const zones = tagZones(path.join(root, "content", "tags"))
+  const missing = uncoveredZones(fs.readFileSync(path.join(root, OUTLETS), "utf8"), zones)
+  console.log(`구역 ${zones.length}개 가운데 질의가 없는 구역 ${missing.length}개`)
+  for (const zone of missing) console.log(`- ${zone}(그 구역의 질의를 검색 질의 절에 더한다)`)
+  return missing.length ? 1 : 0
+}
+
 function main(): number {
   const [folder, ...args] = process.argv.slice(2)
+  if (folder === "--zones" && args.length === 0) return zonesMain()
   if (!folder || args.length === 0) {
-    console.error("사용: procedure.ts <작업 폴더> <주차나 달>...")
+    console.error("사용: procedure.ts <작업 폴더> <주차나 달>... | procedure.ts --zones")
     return 2
   }
   const weeks = weeksOf(args)

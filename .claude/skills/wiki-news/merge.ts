@@ -21,6 +21,7 @@ import {
 } from "../../../plugins/weekly-news/index"
 import { repoRoot as root } from "../../../tools/repo"
 import { LISTED, OUTLETS, outletNames, tableRows, visibleText } from "./check"
+import type { CoverageRecord, Edition } from "./coverage"
 import { git, readJsonl, weeksOf, writeJsonl } from "./work"
 
 /** 조사 에이전트의 후보 한 줄(researcher.md의 출력). id는 병합이 붙인다. */
@@ -43,6 +44,13 @@ export interface Candidate {
   dup_of?: string
   digest?: string
   image?: string
+  /** `1차` 또는 `제3자`(3. 찾기의 두 갈래). */
+  kind?: string
+  /** 판마다의 판별 질의와 발표 주체의 도메인. 독립 보도 수(6. 주요 소식)가 쓴다. */
+  queries?: Partial<Record<Edition, string>>
+  primary_domain?: string
+  /** coverage.ts가 적는 판별 독립 보도 수. */
+  coverage?: CoverageRecord
 }
 
 /** 지난 호의 소식 항목(past.tsv 한 줄). */
@@ -226,17 +234,44 @@ const UNOPENED = "열리지 않음"
 // 기간으로 뺀 후보의 이유 머리(SKILL.md 4. 고르기). 늦게 찾은 놓침이 센다.
 const PERIOD = "기간"
 
+/** 판정표의 판별 질의와 독립 보도 수 칸. 셈이 없으면 판별 질의만 적는다. */
+function coverageCells(c: Candidate): [string, string] {
+  const editions = [...new Set([...Object.keys(c.coverage ?? {}), ...Object.keys(c.queries ?? {})])]
+  const record = c.coverage ?? {}
+  const query = (e: string) => record[e as Edition]?.query ?? c.queries?.[e as Edition] ?? ""
+  const count = (e: string) => {
+    const r = record[e as Edition]
+    if (!r) return ""
+    return r.error ? `${e} 실패` : `${e} ${r.count}`
+  }
+  return [
+    editions
+      .map((e) => (query(e) ? `${e}: ${query(e)}` : ""))
+      .filter(Boolean)
+      .join("; "),
+    editions.map(count).filter(Boolean).join(", "),
+  ]
+}
+
 /**
- * 후보별 판정표(번호, 날짜, 매체, 제목, 판정, 이유). 싣기로 남은 후보만 호의 소식 항목에 맞추고, 검토가 원문을
- * 바꾼 후보는 바뀐 주소로 찾는다. 같은 주소의 항목과 후보가 여럿이면(목록 주소를 함께 쓰는 리콜) 제목이 가까운
- * 짝부터 하나씩 맞춰, 실림 수는 호의 소식 항목 수와 같다. 실리지 않은 후보의 이유는 검토 기록, 그다음 후보의
- * 이유에서 가져오고, 둘 다 없는 후보의 번호는 missing으로, 열리지 않음으로 뺀 후보는 unopened로 낸다.
+ * 후보별 판정표(번호, 날짜, 매체, 제목, 판정, 이유, 판별 질의, 독립 보도 수). 싣기로 남은 후보만 호의 소식 항목에
+ * 맞추고, 검토가 원문을 바꾼 후보는 바뀐 주소로 찾는다. 같은 주소의 항목과 후보가 여럿이면(목록 주소를 함께 쓰는
+ * 리콜) 제목이 가까운 짝부터 하나씩 맞춰, 실림 수는 호의 소식 항목 수와 같다. 실리지 않은 후보의 이유는 검토 기록,
+ * 그다음 후보의 이유에서 가져오고, 둘 다 없는 후보의 번호는 missing으로, 열리지 않음으로 뺀 후보는 unopened로
+ * 낸다. 판별 질의와 독립 보도 수는 실린 후보에만 적고, 셈이 없는 실린 후보는 uncounted로, 셈이 실패한 판은
+ * coverageFailed로 낸다.
  */
 export function verdictTable(
   candidates: Candidate[],
   reviews: Review[],
   published: Published[],
-): { markdown: string; missing: string[]; unopened: string[] } {
+): {
+  markdown: string
+  missing: string[]
+  unopened: string[]
+  uncounted: string[]
+  coverageFailed: string[]
+} {
   const reviewOf = candidates.map((c) =>
     reviews.find((r) => normalizeUrl(r.from || r.url) === normalizeUrl(c.url)),
   )
@@ -258,6 +293,8 @@ export function verdictTable(
   }
   const missing: string[] = []
   const unopened: string[] = []
+  const uncounted: string[] = []
+  const coverageFailed: string[] = []
   const rows: { date: string; id: string; verdict: string; cells: string[] }[] = []
   candidates.forEach((c, ci) => {
     const review = reviewOf[ci]
@@ -275,11 +312,18 @@ export function verdictTable(
     }
     if (verdict === "뺌" && reason.replace(/^검토: /, "").startsWith(UNOPENED))
       unopened.push(`${c.id ?? c.url} ${c.outlet} ${c.title}: ${reason}`)
+    const coverage: [string, string] = verdict === "실림" ? coverageCells(c) : ["", ""]
+    if (verdict === "실림") {
+      const record = Object.entries(c.coverage ?? {})
+      if (!record.length) uncounted.push(c.id ?? c.url)
+      for (const [edition, r] of record)
+        if (r?.error) coverageFailed.push(`${c.id ?? c.url} ${c.title} ${edition}: ${r.error}`)
+    }
     rows.push({
       date: c.date,
       id: c.id ?? "-",
       verdict,
-      cells: [c.date, foundOutlet(c), c.title, verdict, reason],
+      cells: [c.date, foundOutlet(c), c.title, verdict, reason, ...coverage],
     })
   })
   for (const [pi, p] of published.entries()) {
@@ -288,7 +332,7 @@ export function verdictTable(
         date: p.date,
         id: "-",
         verdict: "실림",
-        cells: [p.date, p.outlet, p.title, "실림", "후보 밖에서 더함"],
+        cells: [p.date, p.outlet, p.title, "실림", "후보 밖에서 더함", "", ""],
       })
   }
   rows.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
@@ -296,13 +340,13 @@ export function verdictTable(
   const markdown = [
     `<details><summary>후보 판정표 ${rows.length}건(실림 ${kept}, 뺌 ${rows.length - kept})</summary>`,
     "",
-    "| 번호 | 날짜 | 매체 | 제목 | 판정 | 이유 |",
-    "| --- | --- | --- | --- | --- | --- |",
+    "| 번호 | 날짜 | 매체 | 제목 | 판정 | 이유 | 판별 질의 | 독립 보도 수 |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ...rows.map((r) => `| ${[r.id, ...r.cells].map(cell).join(" | ")} |`),
     "",
     "</details>",
   ].join("\n")
-  return { markdown, missing, unopened }
+  return { markdown, missing, unopened, uncounted, coverageFailed }
 }
 
 // 빼는 기준의 셋째 조건(outlets.md)으로 빼지 않는 줄의 표시.
@@ -326,7 +370,10 @@ export interface VerdictRow {
 
 const TABLE_HEAD = "<details><summary>후보 판정표"
 
-/** 판정표 코멘트(verdictTable의 markdown)의 행. 판정표 코멘트가 아니면 undefined. */
+/**
+ * 판정표 코멘트(verdictTable의 markdown)의 행. 판정표 코멘트가 아니면 undefined. 판별 질의와 독립 보도 수는 이유 뒤의
+ * 열이라, 그 열이 없는 옛 판정표도 같은 칸으로 읽는다.
+ */
 export function parseVerdictTable(body: string): VerdictRow[] | undefined {
   if (!body.trimStart().startsWith(TABLE_HEAD)) return undefined
   return body
@@ -735,17 +782,27 @@ function table(folder: string, weeks: string[]): number {
     const file = path.join(root, "content", "news", `${week}.md`)
     return fs.existsSync(file) ? parseWeeklyNews(week, fs.readFileSync(file, "utf8")).items : []
   })
-  const { markdown, missing, unopened } = verdictTable(candidates, reviews, published)
+  const { markdown, missing, unopened, uncounted, coverageFailed } = verdictTable(
+    candidates,
+    reviews,
+    published,
+  )
   console.log(markdown)
   console.error(`\n${UNOPENED}으로 뺀 후보 ${unopened.length}건(PR 본문의 열지 못한 곳에 적는다)`)
   for (const line of unopened) console.error(`- ${line}`)
-  if (missing.length) {
+  console.error(
+    `\n독립 보도 수를 세지 못한 판 ${coverageFailed.length}건(PR 본문의 열지 못한 곳에 적는다)`,
+  )
+  for (const line of coverageFailed) console.error(`- ${line}`)
+  if (missing.length)
     console.error(
       `\n실리지 않았는데 이유가 없는 후보 ${missing.length}건: ${missing.join(", ")}(drop으로 이유를 적는다)`,
     )
-    return 1
-  }
-  return 0
+  if (uncounted.length)
+    console.error(
+      `\n독립 보도 수가 없는 실린 후보 ${uncounted.length}건: ${uncounted.join(", ")}(coverage.ts로 센다)`,
+    )
+  return missing.length || uncounted.length ? 1 : 0
 }
 
 function main(): number {
