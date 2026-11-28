@@ -1314,8 +1314,8 @@ const CSS = `.news-tools {
 // 캡처 단계로 처리기 하나를 걸어 받는다. 이 스크립트는 SPA 이동에도 남아 한 번만 돌므로, 첫 불러오기, SPA
 // 이동, 링크 미리보기(팝오버)에 들어온 카드가 모두 이 처리기로 온다. 스크립트가 돌기 전에 이미 실패한 이미지도
 // 있어, 페이지를 그릴 때마다 불러오기가 끝난 이미지의 크기도 본다. 이 확인을 팝오버에 들어온 카드에 걸지 않는
-// 까닭은, 팝오버가 파싱한 문서의 이미지가 옮겨 붙기 전에는 complete이고 naturalWidth가 0이라 받아질 이미지까지
-// 숨기기 때문이다.
+// 까닭은, 팝오버가 파싱한 문서의 이미지가 옮겨 붙기 전에는 complete이고 naturalWidth가 0이라 불러올 수 있는
+// 이미지까지 숨기기 때문이다.
 //
 // 주소의 앵커가 가리키는 카드(대문의 주요 소식 링크로 온 카드)에 news-arrived를 단다. SPA 이동은 pushState라
 // :target이 바뀌지 않아, 페이지를 그릴 때마다 주소의 앵커를 읽는다. 카드로 스크롤하는 것은 SPA 라우터와
@@ -1327,12 +1327,14 @@ const CSS = `.news-tools {
 // 쿼리에서 읽고, 바꿀 때마다 replaceState로 주소와 이웃 호 링크(data-news-nav)의 쿼리를 고친다. 사이트에 없는
 // 구역은 쿼리에서 버린다. 키는 rel이 prev·next인 아래 링크를 누른다.
 //
-// SPA 이동은 본문을 새로 그리므로 정렬·거르기 줄의 처리기는 nav 이벤트마다 다시 건다. 첫 불러오기에서는 setup과
-// nav가 모두 돌 수 있어, 이미 건 줄은 data-ready로 건너뛴다. SPA는 본문을 갈아 끼우지 않고 같은 자리의 요소를
-// 고쳐 쓰므로(micromorph), 떠날 때(prenav) 처리기와 data-ready를 거둔다. 거두지 않으면 다음 호에서 옛 처리기가 옛 호의 카드로 목록을 다시
-// 그린다. 거두는 일을 window.addCleanup에 맡기지 않는 까닭은, 페이지를 처음 불러올 때 이 스크립트가 SPA 라우터
-// 스크립트보다 먼저 돌아 그 함수가 아직 없기 때문이다. 처리기는 한 벌만 두고, 새로 걸 때도 앞의 것을 거둔다.
+// SPA 이동은 본문을 새로 그리므로 정렬·거르기 줄의 처리기는 nav 이벤트마다 다시 건다. 첫 불러오기에서는
+// setup과 nav가 모두 돌 수 있어, 이미 건 줄은 data-ready로 건너뛴다. SPA는 본문을 갈아 끼우지 않고 같은 자리의
+// 요소를 고쳐 쓰므로(micromorph), 떠날 때(prenav) 처리기와 data-ready를 거둔다. 거두지 않으면 다음 호에서 옛
+// 처리기가 옛 호의 카드로 목록을 다시 그린다. 거두는 일을 window.addCleanup에 맡기지 않는 까닭은, 페이지를 처음
+// 불러올 때 이 스크립트가 SPA 라우터 스크립트보다 먼저 돌아 그 함수가 아직 없기 때문이다. 처리기는 한 벌만 두고,
+// 새로 걸 때도 앞의 것을 거둔다.
 const SCRIPT = `(() => {
+  const imageSelector = ".news-card-image img"
   let controller = null
 
   function hide(image) {
@@ -1456,7 +1458,7 @@ const SCRIPT = `(() => {
 
   function setup() {
     markArrival()
-    for (const image of document.querySelectorAll(".news-card-image img")) {
+    for (const image of document.querySelectorAll(imageSelector)) {
       if (image.complete && image.naturalWidth === 0) hide(image)
     }
     for (const tools of document.querySelectorAll(".news-tools")) setupTools(tools)
@@ -1468,12 +1470,12 @@ const SCRIPT = `(() => {
     for (const tools of document.querySelectorAll(".news-tools")) delete tools.dataset.ready
   }
 
-  function fail(event) {
+  function onError(event) {
     const image = event.target
-    if (image?.matches?.(".news-card-image img")) hide(image)
+    if (image?.matches?.(imageSelector)) hide(image)
   }
 
-  document.addEventListener("error", fail, true)
+  document.addEventListener("error", onError, true)
   setup()
   document.addEventListener("nav", setup)
   document.addEventListener("prenav", teardown)
