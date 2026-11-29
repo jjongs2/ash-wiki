@@ -269,9 +269,7 @@ async function folderMain(folder: string): Promise<number> {
     console.log(`- ${c.id} ${c.week} ${c.title.slice(0, 60)}: ${shown}`)
     writeJsonl(file, rows)
   }
-  console.log(
-    `\n셈이 실패한 판 ${failed.length}건(그 소식은 기준 4로 고르지 않고 열지 못한 곳에 적는다)`,
-  )
+  console.log(`\n셈이 실패한 판 ${failed.length}건(열지 못한 곳에 적는다)`)
   for (const line of failed) console.log(`- ${line}`)
   if (missing.length) {
     console.error(`\n판별 질의가 빠진 실을 소식 ${missing.length}건(queries를 적고 다시 센다)`)
