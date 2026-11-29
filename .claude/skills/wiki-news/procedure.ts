@@ -49,20 +49,25 @@ const QUERY_LINE = /^- \*\*(.+?)\*\* \(([^)]*)\): /
 const FREE_SEARCH = "자유 검색"
 const WEEK_DATE = "<월요일>"
 
+/** 검색 질의 절의 질의 줄마다 이름과 구역 칸. */
+function queryLines(markdown: string): { name: string; zones: string }[] {
+  let inside = false
+  const queries: { name: string; zones: string }[] = []
+  for (const line of markdown.split("\n")) {
+    if (line.startsWith("## ")) inside = line.trim() === QUERIES
+    const match = inside && line.match(QUERY_LINE)
+    if (match) queries.push({ name: match[1], zones: match[2] })
+  }
+  return queries
+}
+
 /** 매체 목록의 매체와 검색 질의 절의 질의. */
 export function sources(markdown: string): Source[] {
   const listed = tableRows(markdown, LISTED).map(([name, , how]) => ({
     name,
     perWeek: how.startsWith("검색 질의") && how.includes(WEEK_DATE),
   }))
-  let inside = false
-  const queries: Source[] = []
-  for (const line of markdown.split("\n")) {
-    if (line.startsWith("## ")) inside = line.trim() === QUERIES
-    const match = inside && line.match(QUERY_LINE)
-    if (match) queries.push({ name: match[1], perWeek: true })
-  }
-  return [...listed, ...queries]
+  return [...listed, ...queryLines(markdown).map(({ name }) => ({ name, perWeek: true }))]
 }
 
 /** 매체 목록과 검색 질의의 줄마다 구역 열에 단 이름(`network, 기타` → network, 기타). */
@@ -73,14 +78,7 @@ export function zoneLabels(markdown: string): string[][] {
       .map((zone) => zone.trim())
       .filter(Boolean)
   const listed = tableRows(markdown, LISTED).map(([, zones = ""]) => split(zones))
-  let inside = false
-  const queries: string[][] = []
-  for (const line of markdown.split("\n")) {
-    if (line.startsWith("## ")) inside = line.trim() === QUERIES
-    const match = inside && line.match(QUERY_LINE)
-    if (match) queries.push(split(match[2]))
-  }
-  return [...listed, ...queries]
+  return [...listed, ...queryLines(markdown).map(({ zones }) => split(zones))]
 }
 
 /**

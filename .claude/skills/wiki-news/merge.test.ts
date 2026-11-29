@@ -159,7 +159,10 @@ describe("판정표", () => {
         candidate("C01", {
           title: "Third party ~ story",
           url: "https://example.org/c01",
-          coverage: { "en-US": { query: "Third party", error: "HTTP 503" } },
+          coverage: {
+            "en-US": { query: "Third party", error: "HTTP 503" },
+            ko: { query: "제3자", count: 2 },
+          },
         }),
         candidate("C02"),
         candidate("C03"),
@@ -203,7 +206,7 @@ describe("판정표", () => {
       "| 번호 | 날짜 | 매체 | 제목 | 판정 | 이유 | 판별 질의 | 독립 보도 수 |",
       "| --- | --- | --- | --- | --- | --- | --- | --- |",
       "| A02 | 2026-09-08 | Vector | AAAA 0000 2222 | 뺌 | 문턱: 새 사양 없음 |  |  |",
-      "| C01 | 2026-09-08 | Vector | Third party \\~ story | 실림 | 검토: 1차 발표로 바꿈 | en-US: Third party | en-US 실패 |",
+      "| C01 | 2026-09-08 | Vector | Third party \\~ story | 실림 | 검토: 1차 발표로 바꿈 | en-US: Third party; ko: 제3자 | en-US 실패, ko 2 |",
       "| C02 | 2026-09-08 | Vector | CCCC 0000 2222 | 뺌 | 검토: 기간: 8월 발표의 재소개 |  |  |",
       "| C03 | 2026-09-08 | Vector | CCCC 0000 3333 | 뺌 | 이유 없음 |  |  |",
       '| A01 | 2026-09-09 | Vector | AAAA 0000 1111 | 실림 |  | en-US: "AAAA 0000" Vector; ko: 벡터 AAAA | en-US 23, ko 4 |',

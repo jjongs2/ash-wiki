@@ -21,7 +21,7 @@ import {
 } from "../../../plugins/weekly-news/index"
 import { repoRoot as root } from "../../../tools/repo"
 import { LISTED, OUTLETS, outletNames, tableRows, visibleText } from "./check"
-import type { CoverageRecord, Edition } from "./coverage"
+import { EDITIONS, type CoverageRecord, type Edition } from "./coverage"
 import { git, readJsonl, weeksOf, writeJsonl } from "./work"
 
 /** 조사 에이전트의 후보 한 줄(researcher.md의 출력). id는 병합이 붙인다. */
@@ -236,11 +236,11 @@ const PERIOD = "기간"
 
 /** 판정표의 판별 질의와 독립 보도 수 칸. 셈이 없으면 판별 질의만 적는다. */
 function coverageCells(c: Candidate): [string, string] {
-  const editions = [...new Set([...Object.keys(c.coverage ?? {}), ...Object.keys(c.queries ?? {})])]
+  const editions = Object.keys(EDITIONS) as Edition[]
   const record = c.coverage ?? {}
-  const query = (e: string) => record[e as Edition]?.query ?? c.queries?.[e as Edition] ?? ""
-  const count = (e: string) => {
-    const r = record[e as Edition]
+  const query = (e: Edition) => record[e]?.query ?? c.queries?.[e] ?? ""
+  const count = (e: Edition) => {
+    const r = record[e]
     if (!r) return ""
     return r.error ? `${e} 실패` : `${e} ${r.count}`
   }
@@ -315,7 +315,7 @@ export function verdictTable(
     const coverage: [string, string] = verdict === "실림" ? coverageCells(c) : ["", ""]
     if (verdict === "실림") {
       const record = Object.entries(c.coverage ?? {})
-      if (!record.length) uncounted.push(c.id ?? c.url)
+      if (record.length < Object.keys(EDITIONS).length) uncounted.push(c.id ?? c.url)
       for (const [edition, r] of record)
         if (r?.error) coverageFailed.push(`${c.id ?? c.url} ${c.title} ${edition}: ${r.error}`)
     }

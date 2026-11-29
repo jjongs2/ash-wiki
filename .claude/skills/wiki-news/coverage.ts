@@ -1,7 +1,6 @@
-// 소식 조사의 독립 보도 수(SKILL.md의 6. 주요 소식). 판별 질의를 Google News RSS로 돌려, 한국 시각 그 주 안에 그
-// 사건을 다룬 서로 다른 매체를 센다. 보도자료 배포처와 모음·주가 사이트(EXCLUDED), 원문 제목과 거의 같은 제목의
-// 재게재(REPRINT 이상), 발표 주체의 도메인, 그 주 밖의 기사는 세지 않는다. 작업 폴더를 주면 merged.jsonl의 실을
-// 소식마다 판별 질의(researcher.md의 queries)를 돌려 그 줄의 coverage에 적는다. 셈이 실패한 판은 error로 남는다.
+// 소식 조사의 독립 보도 수. 무엇을 세고 빼는지는 SKILL.md의 6. 주요 소식에 있고, 이 스크립트는 판별 질의를 Google
+// News RSS로 돌려 그 규칙대로 센다. 작업 폴더를 주면 merged.jsonl의 실을 소식마다 두 판의 판별 질의(researcher.md의
+// queries)를 돌려 그 줄의 coverage에 적고, 셈이 실패한 판은 error로 남긴다.
 // 사용: npx tsx .claude/skills/wiki-news/coverage.ts <작업 폴더>
 //       npx tsx .claude/skills/wiki-news/coverage.ts count --query <질의> --edition <en-US|ko> --week <주차>
 //         --title <원문 제목> [--domain <발표 주체의 도메인>]...
@@ -173,7 +172,7 @@ export interface CoverageInput {
 export interface Fetching {
   fetch?: (url: string) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>
   sleep?: (ms: number) => Promise<void>
-  /** HTTP 오류 뒤 다시 부르기 전에 쉬는 시간. researcher.md의 Google News 요령(503이면 1분)을 따른다. */
+  /** HTTP 오류 뒤 다시 부르기 전에 쉬는 시간. 값은 researcher.md의 Google News 요령에서 왔다. */
   retryMs?: number
   /** 0건 뒤 다시 부르기 전에 쉬는 시간. 0건은 흔한 참값이라 짧게 둔다. */
   emptyMs?: number
@@ -239,10 +238,11 @@ async function folderMain(folder: string): Promise<number> {
     const queries = Object.entries(c.queries ?? {}).filter(
       (e): e is [Edition, string] => isEdition(e[0]) && Boolean(e[1]?.trim()),
     )
-    if (queries.length === 0) {
-      missing.push(`${c.id} ${c.title}`)
-      continue
-    }
+    const absent = (Object.keys(EDITIONS) as Edition[]).filter(
+      (e) => !queries.some(([q]) => q === e),
+    )
+    if (absent.length) missing.push(`${c.id} ${c.title}: ${absent.join(", ")}`)
+    if (queries.length === 0) continue
     const record: CoverageRecord = {}
     for (const [edition, query] of queries) {
       if (!first) await sleep(SPACING)
@@ -269,10 +269,12 @@ async function folderMain(folder: string): Promise<number> {
     console.log(`- ${c.id} ${c.week} ${c.title.slice(0, 60)}: ${shown}`)
     writeJsonl(file, rows)
   }
-  console.log(`\n셈이 실패한 판 ${failed.length}건(기준 4로 고르지 않고 열지 못한 곳에 적는다)`)
+  console.log(
+    `\n셈이 실패한 판 ${failed.length}건(그 소식은 기준 4로 고르지 않고 열지 못한 곳에 적는다)`,
+  )
   for (const line of failed) console.log(`- ${line}`)
   if (missing.length) {
-    console.error(`\n판별 질의가 없는 실을 소식 ${missing.length}건(queries를 적고 다시 센다)`)
+    console.error(`\n판별 질의가 빠진 실을 소식 ${missing.length}건(queries를 적고 다시 센다)`)
     for (const line of missing) console.error(`- ${line}`)
     return 1
   }
