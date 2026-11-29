@@ -142,11 +142,28 @@ describe("지난 호와 같은 사건", () => {
 
 describe("판정표", () => {
   test("호에 실린 후보는 실림, 검토가 뺀 것과 조사가 뺀 것은 뺌이고, 이유 없이 빠진 후보를 알린다", () => {
-    const { markdown, missing } = verdictTable(
+    const { markdown, missing, uncounted, coverageFailed } = verdictTable(
       [
-        candidate("A01", { date: "2026-09-09" }),
-        candidate("A02", { verdict: "빼기", reason: "문턱: 새 사양 없음" }),
-        candidate("C01", { title: "Third party ~ story", url: "https://example.org/c01" }),
+        candidate("A01", {
+          date: "2026-09-09",
+          coverage: {
+            "en-US": { query: '"AAAA 0000" Vector', count: 23 },
+            ko: { query: "벡터 AAAA", count: 4 },
+          },
+        }),
+        candidate("A02", {
+          verdict: "빼기",
+          reason: "문턱: 새 사양 없음",
+          queries: { "en-US": "AAAA 2222" },
+        }),
+        candidate("C01", {
+          title: "Third party ~ story",
+          url: "https://example.org/c01",
+          coverage: {
+            "en-US": { query: "Third party", error: "HTTP 503" },
+            ko: { query: "제3자", count: 2 },
+          },
+        }),
         candidate("C02"),
         candidate("C03"),
       ],
@@ -181,20 +198,38 @@ describe("판정표", () => {
       ],
     )
     assert.deepStrictEqual(missing, ["C03"])
+    assert.deepStrictEqual(uncounted, [])
+    assert.deepStrictEqual(coverageFailed, ["C01 Third party ~ story en-US: HTTP 503"])
     assert.deepStrictEqual(markdown.split("\n"), [
       "<details><summary>후보 판정표 6건(실림 3, 뺌 3)</summary>",
       "",
-      "| 번호 | 날짜 | 매체 | 제목 | 판정 | 이유 |",
-      "| --- | --- | --- | --- | --- | --- |",
-      "| A02 | 2026-09-08 | Vector | AAAA 0000 2222 | 뺌 | 문턱: 새 사양 없음 |",
-      "| C01 | 2026-09-08 | Vector | Third party \\~ story | 실림 | 검토: 1차 발표로 바꿈 |",
-      "| C02 | 2026-09-08 | Vector | CCCC 0000 2222 | 뺌 | 검토: 기간: 8월 발표의 재소개 |",
-      "| C03 | 2026-09-08 | Vector | CCCC 0000 3333 | 뺌 | 이유 없음 |",
-      "| A01 | 2026-09-09 | Vector | AAAA 0000 1111 | 실림 |  |",
-      "| - | 2026-09-10 | Vector | Extra \\| item | 실림 | 후보 밖에서 더함 |",
+      "| 번호 | 날짜 | 매체 | 제목 | 판정 | 이유 | 판별 질의 | 독립 보도 수 |",
+      "| --- | --- | --- | --- | --- | --- | --- | --- |",
+      "| A02 | 2026-09-08 | Vector | AAAA 0000 2222 | 뺌 | 문턱: 새 사양 없음 |  |  |",
+      "| C01 | 2026-09-08 | Vector | Third party \\~ story | 실림 | 검토: 1차 발표로 바꿈 | en-US: Third party; ko: 제3자 | en-US 실패, ko 2 |",
+      "| C02 | 2026-09-08 | Vector | CCCC 0000 2222 | 뺌 | 검토: 기간: 8월 발표의 재소개 |  |  |",
+      "| C03 | 2026-09-08 | Vector | CCCC 0000 3333 | 뺌 | 이유 없음 |  |  |",
+      '| A01 | 2026-09-09 | Vector | AAAA 0000 1111 | 실림 |  | en-US: "AAAA 0000" Vector; ko: 벡터 AAAA | en-US 23, ko 4 |',
+      "| - | 2026-09-10 | Vector | Extra \\| item | 실림 | 후보 밖에서 더함 |  |  |",
       "",
       "</details>",
     ])
+  })
+
+  test("독립 보도 수가 없는 실린 후보를 알린다", () => {
+    const { uncounted } = verdictTable(
+      [candidate("A01", { queries: { ko: "벡터 AAAA" } })],
+      [],
+      [
+        {
+          url: "https://example.org/A01",
+          title: "AAAA 0000 1111",
+          outlet: "Vector",
+          date: "2026-09-08",
+        },
+      ],
+    )
+    assert.deepStrictEqual(uncounted, ["A01"])
   })
 })
 
@@ -337,6 +372,53 @@ describe("빼는 기준의 셋째 조건", () => {
       { date: "2026-11-10", outlet: "Vector" },
     ])
     assert.strictEqual(parseVerdictTable("검토 기록입니다"), undefined)
+  })
+
+  test("판별 질의와 독립 보도 수 열이 있는 새 판정표도 옛 판정표와 같은 날짜·매체로 읽는다", () => {
+    const old = [
+      "<details><summary>후보 판정표 2건(실림 1, 뺌 1)</summary>",
+      "",
+      "| 번호 | 날짜 | 매체 | 제목 | 판정 | 이유 |",
+      "| --- | --- | --- | --- | --- | --- |",
+      "| A12 |  | SAE International | J3391 \\| Vehicle | 뺌 | 기간: 발행일을 확인하지 못함 |",
+      "| B03 | 2026-11-20 | Electrek | Tesla FSD v15 | 실림 |  |",
+      "",
+      "</details>",
+    ].join("\n")
+    const { markdown } = verdictTable(
+      [
+        candidate("A12", {
+          date: "",
+          outlet: "SAE International",
+          title: "J3391 | Vehicle",
+          verdict: "빼기",
+          reason: "기간: 발행일을 확인하지 못함",
+        }),
+        candidate("B03", {
+          date: "2026-11-20",
+          outlet: "Electrek",
+          title: "Tesla FSD v15",
+          url: "https://electrek.co/fsd",
+          coverage: { "en-US": { query: '"Reality View" | Tesla', count: 37 } },
+        }),
+      ],
+      [],
+      [
+        {
+          url: "https://electrek.co/fsd",
+          title: "Tesla FSD v15",
+          outlet: "Electrek",
+          date: "2026-11-20",
+        },
+      ],
+    )
+    assert.match(markdown, /\| 판정 \| 이유 \| 판별 질의 \| 독립 보도 수 \|/)
+    const expected = [
+      { date: "", outlet: "SAE International" },
+      { date: "2026-11-20", outlet: "Electrek" },
+    ]
+    assert.deepStrictEqual(parseVerdictTable(old), expected)
+    assert.deepStrictEqual(parseVerdictTable(markdown), expected)
   })
 
   const rows = (outlets: string[]) => outlets.map((outlet) => ({ date: "", outlet }))
