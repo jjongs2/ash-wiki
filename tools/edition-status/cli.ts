@@ -16,7 +16,7 @@ import { assign, citedEntries, standardPages } from "./publications"
 // 사용: npm run edition-status -- [<트리 루트>] [--dry-run] [--offline] [--channel <통로>]...
 //   --dry-run은 이슈를 읽거나 쓰지 않고 바뀜과 모음 이슈에 더할 코멘트만 찍는다. 아니면 GITHUB_TOKEN과 GITHUB_REPOSITORY가 있어야 한다.
 //   --channel을 주면 그 통로만 묻고 덮음 검사는 하지 않는다.
-//   --offline은 통로와 GitHub에 묻지 않고 표준 페이지의 통로와 덮음 검사만 한다. CI가 PR마다 돌린다(npm run check:edition).
+//   --offline은 통로와 GitHub에 묻지 않고 표준 페이지의 통로와 덮음 검사만 한다. CI가 PR마다 돌린다(npm run check:edition-coverage).
 //   --timeout은 요청 하나의 제한 시간, --interval은 범용 행 사이의 간격이다(밀리초).
 const verificationPath = path.join(repoRoot, "docs", "wiki-verification.md")
 
