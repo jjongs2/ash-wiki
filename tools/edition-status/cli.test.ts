@@ -108,7 +108,7 @@ function bib(key: string, title: string, author: string, url: string): string {
   return `@misc{${key},\n  title = {${title}},\n  author = {${author}},\n  url = {${url}},\n}\n`
 }
 
-function runCli(...args: string[]): Promise<{ exitCode: number; lines: string[] }> {
+function runCli(...args: string[]): Promise<{ exitCode: number; lines: string[]; stderr: string }> {
   return new Promise((resolve) => {
     execFile(
       process.execPath,
@@ -133,8 +133,12 @@ function runCli(...args: string[]): Promise<{ exitCode: number; lines: string[] 
           GITHUB_REPOSITORY: "owner/wiki",
         },
       },
-      (error, stdout) =>
-        resolve({ exitCode: error ? (error.code as number) : 0, lines: stdout.split("\n") }),
+      (error, stdout, stderr) =>
+        resolve({
+          exitCode: error ? (error.code as number) : 0,
+          lines: stdout.split("\n"),
+          stderr,
+        }),
     )
   })
 }
@@ -229,6 +233,25 @@ describe("판 확인 CLI", () => {
     assert.ok(requests.every((request) => !request.url.startsWith("/api.github.com")))
     assert.ok(lines.includes("=== edition: 판 확인 모음에 더할 코멘트"))
     assert.ok(lines.includes("## ISO 13400-2"))
+  })
+
+  test("--offline은 통로와 GitHub에 묻지 않고 덮음 검사만 한다", async () => {
+    const { exitCode, lines } = await runCli("--offline")
+    assert.deepStrictEqual(statusLines(lines), ["OK coverage"])
+    assert.deepStrictEqual(requests, [])
+    assert.strictEqual(exitCode, 0)
+  })
+
+  test("--offline도 맡은 통로가 없는 표준 페이지에서 멈춘다", async () => {
+    const rel = "content/orphan-standard.md"
+    fs.writeFileSync(path.join(root, rel), standardPage("Orphan Standard", "Nobody", "2020", ""))
+    try {
+      const { exitCode, stderr } = await runCli("--offline")
+      assert.match(stderr, /표준 페이지 orphan-standard을 맡은 통로가 0개다/)
+      assert.strictEqual(exitCode, 1)
+    } finally {
+      fs.rmSync(path.join(root, rel))
+    }
   })
 
   test("아는 발행기관의 판 표시가 있는 엔트리가 어디에도 들지 않으면 FAIL, 나머지는 SKIP이다", async () => {
