@@ -127,10 +127,11 @@ describe("autosar", () => {
     assert.ok(changes[0].evidence.some((e) => e.value === "AUTOSAR Adaptive Release R25-11"))
   })
 
+  // 문서 검색은 2026-12부터 경로를 절대 URL로 쓴다
   test("인수 시험의 새 릴리스를 문서 검색에서 잡는다", async () => {
     const search = read("autosar/tc-search.html").replace(
       "<div",
-      '<div data-document-url="fileadmin/standards/R1.3.0/TC/AUTOSAR_TR_AcceptanceTestsClassicPlatformReleaseOverview.pdf"></div>\n<div',
+      '<div data-document-url="https://www.autosar.org/fileadmin/standards/R1.3.0/TC/AUTOSAR_TR_AcceptanceTestsClassicPlatformReleaseOverview.pdf"></div>\n<div',
     )
     const { keys } = await run(
       autosar,

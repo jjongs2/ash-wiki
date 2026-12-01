@@ -13,9 +13,10 @@ import { assign, citedEntries, standardPages } from "./publications"
 
 // 판 확인. 월간 workflow(.github/workflows/edition-status.yml)가 돌리고, 기준은 docs/wiki-verification.md의
 // 판 확인 절과 그 네 표(edition-channels, edition-generic, edition-skipped, edition-not-target)에 있다.
-// 사용: npm run edition-status -- [<트리 루트>] [--dry-run] [--channel <통로>]...
+// 사용: npm run edition-status -- [<트리 루트>] [--dry-run] [--offline] [--channel <통로>]...
 //   --dry-run은 이슈를 읽거나 쓰지 않고 바뀜과 모음 이슈에 더할 코멘트만 찍는다. 아니면 GITHUB_TOKEN과 GITHUB_REPOSITORY가 있어야 한다.
 //   --channel을 주면 그 통로만 묻고 덮음 검사는 하지 않는다.
+//   --offline은 통로와 GitHub에 묻지 않고 표준 페이지의 통로와 덮음 검사만 한다. CI가 PR마다 돌린다(npm run check:edition-coverage).
 //   --timeout은 요청 하나의 제한 시간, --interval은 범용 행 사이의 간격이다(밀리초).
 const verificationPath = path.join(repoRoot, "docs", "wiki-verification.md")
 
@@ -23,13 +24,15 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     "dry-run": { type: "boolean" },
+    offline: { type: "boolean" },
     channel: { type: "string", multiple: true },
     timeout: { type: "string" },
     interval: { type: "string" },
   },
 })
 const root = path.resolve(positionals[0] ?? ".")
-const dryRun = values["dry-run"] ?? false
+const offline = values.offline ?? false
+const dryRun = (values["dry-run"] ?? false) || offline
 // 요청 하나의 제한 시간. ISO 오픈 데이터가 약 80MB라 넉넉히 둔다. 테스트가 줄여 쓴다.
 const timeoutMs = Number(values.timeout ?? 120_000)
 if (!(timeoutMs > 0)) throw new Error(`--timeout은 양의 밀리초여야 한다: ${values.timeout}`)
@@ -60,6 +63,8 @@ const notTarget = notTargetRows(
 const only = values.channel
 const unknown = only?.filter((id) => !channels.some((channel) => channel.id === id)) ?? []
 if (unknown.length > 0) throw new Error(`--channel이 통로가 아니다: ${unknown.join(", ")}`)
+if (offline && only)
+  throw new Error("--offline은 통로에 묻지 않으므로 --channel과 함께 쓰지 않는다")
 
 const tree = loadTree(root)
 const cited = citedEntries(tree)
@@ -104,7 +109,9 @@ const context: Context = {
 // 실패한 통로는 다른 통로를 모두 처리한 뒤 한 번 더 묻는다. 그래도 실패하면 FAIL로 찍고 exit 1로 끝난다.
 const targets = channels.filter(
   (channel) =>
-    assigned.get(channel)!.length > 0 && (only === undefined || only.includes(channel.id)),
+    !offline &&
+    assigned.get(channel)!.length > 0 &&
+    (only === undefined || only.includes(channel.id)),
 )
 const results = new Map<Channel, Change[] | Error>()
 const run = async (channel: Channel) => {

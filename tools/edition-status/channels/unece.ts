@@ -68,9 +68,9 @@ async function checkPublication(publication: Publication, context: Context): Pro
   if (!regulation) throw new Error(`UNECE 출판물 ${publication.name}이 UN R<번호> 꼴이 아니다`)
   const listUrl = mtdsgUrl(regulation)
   const list = squash(await pdfText(context, listUrl))
+  // 1996년 무렵의 옛 규정(UN R100)은 목록에 발효 통지가 없고 발효일을 머리에만 적는다.
   const all = notices(list)
-  if (!all.some((notice) => /entry into force/i.test(notice.type)))
-    throw new ChannelError(`${listUrl}에서 C.N. 통지 목록(TEXT)을 찾지 못했다`)
+  if (all.length === 0) throw new ChannelError(`${listUrl}에서 C.N. 통지 목록(TEXT)을 찾지 못했다`)
   // 발효한 개정. 옛 규정의 목록은 제안(proposal of amendments)과 채택(adoption)을 따로 적는다.
   const amendments = all.filter((notice) => /^(?:amendments|adoption\b.*)$/i.test(notice.type))
   const details = []
@@ -111,6 +111,8 @@ async function checkPublication(publication: Publication, context: Context): Pro
   const changes: Change[] = []
   for (const detail of details.slice(cited)) {
     const symbol = detail.symbols[0]
+    if (symbol === undefined)
+      throw new ChannelError(`${detail.url}의 채택 통지에 원문 기호가 없어 개정 이름을 알 수 없다`)
     const label = await amendmentLabel(context, symbol, regulation)
     const evidence: Evidence[] = [
       {
@@ -133,9 +135,10 @@ async function checkPublication(publication: Publication, context: Context): Pro
   return changes
 }
 
-function notices(text: string): Notice[] {
+// 통지 번호 뒤의 TREATIES는 원문에 오타가 있다(UN R100의 C.N.259.2019.TREATIE$S-…).
+export function notices(text: string): Notice[] {
   const pattern = new RegExp(
-    `C\\.N\\.([0-9]+)\\.([0-9]{4})\\.TREATIES[-.A-Z0-9]* of (${datePattern}) ?\\(([^()]*)\\)`,
+    `C\\.N\\.([0-9]+)\\.([0-9]{4})\\.TREATIE\\S* of (${datePattern}) ?\\(([^()]*)\\)`,
     "g",
   )
   return [...text.matchAll(pattern)].map(([, number, year, date, type]) => ({
@@ -147,12 +150,13 @@ function notices(text: string): Notice[] {
   }))
 }
 
-async function noticeDetail(context: Context, notice: Notice) {
+// 2016년까지의 채택 통지(adoption)는 원문 기호를 짝인 제안 통지에만 적어, 기호 없이 발효일만 읽는다.
+export async function noticeDetail(context: Context, notice: Notice) {
   const url = notificationUrl(notice.number, notice.year)
   const text = await pdfText(context, url)
   const binding = squash(text).match(new RegExp(`binding upon .+? as of (${datePattern})`))?.[1]
   const symbols = wp29Symbols(text)
-  if (!binding || symbols.length === 0)
+  if (!binding || (symbols.length === 0 && !/^adoption/i.test(notice.type)))
     throw new ChannelError(`${url}에서 발효일(binding … as of)이나 원문 기호를 찾지 못했다`)
   return { notice, url, binding, symbols }
 }
