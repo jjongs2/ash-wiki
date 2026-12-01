@@ -124,11 +124,12 @@ async function platformRelease(code: string, context: Context) {
 }
 
 // 문서 검색 결과의 TC Release Overview 경로에서 가장 새 릴리스. 예: fileadmin/standards/R1.2.0/TC/…
+// 경로는 상대 경로나 절대 URL(2026-12부터)로 온다.
 async function acceptanceRelease(context: Context) {
   const html = await (await fetchOk(context, acceptanceSearchUrl)).text()
   const paths = [
     ...html.matchAll(
-      /data-document-url="(fileadmin\/standards\/(R[0-9]+(?:\.[0-9]+)+)\/TC\/[^"]*ReleaseOverview[^"]*)"/g,
+      /data-document-url="(?:https:\/\/www\.autosar\.org)?\/?(fileadmin\/standards\/(R[0-9]+(?:\.[0-9]+)+)\/TC\/[^"]*ReleaseOverview[^"]*)"/g,
     ),
   ].sort((a, b) => compareEditions(a[2], b[2]))
   const latest = paths.at(-1)
