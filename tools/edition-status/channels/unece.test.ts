@@ -4,9 +4,10 @@ import fs from "node:fs"
 import path from "node:path"
 import { ChannelError } from "../model"
 import { entry, fixtureContext, fixtures, page, run } from "../testing"
-import { documentUrl, mtdsgUrl, notificationUrl, unece } from "./unece"
+import { documentUrl, mtdsgUrl, noticeDetail, notices, notificationUrl, unece } from "./unece"
 
 // 픽스처는 2026-10-24에 treaties.un.org(MTDSG, C.N.)와 documents.un.org에서 받은 PDF에서 글꼴·그림 스트림을 비운 것이다.
+// cn-749-2010.pdf는 2026-12-01에 받은 그대로다.
 const pdf = (name: string) => () =>
   new Response(fs.readFileSync(path.join(fixtures, "unece", name)), {
     headers: { "content-type": "application/pdf" },
@@ -187,5 +188,32 @@ describe("unece", () => {
       /발효일/,
     )
     await assert.rejects(run(unece, [r155Status], pages, context()), /인용한 판/)
+  })
+
+  // UN R100(1996)의 MTDSG에서 옮긴 줄. 발효 통지가 없고, 원문의 오타(TREATIE$S)가 있다.
+  test("옛 규정의 통지 목록을 읽는다", () => {
+    const list =
+      "C.N.204.2002.TREATIES-1 of 6 March 2002 (adoption); " +
+      "C.N.856.2011.TREATIES-2 of 26 January 2012 (proposal of amendments); " +
+      "C.N.259.2019.TREATIE$S-XI.B.16.100 of 14 June 2019 (Amendments)"
+    assert.deepStrictEqual(
+      notices(list).map((notice) => `${notice.reference} ${notice.type}`),
+      ["C.N.204.2002 adoption", "C.N.856.2011 proposal of amendments", "C.N.259.2019 Amendments"],
+    )
+  })
+
+  test("원문 기호가 없는 옛 채택 통지는 발효일만 읽고, 개정 통지는 기호가 없으면 실패한다", async () => {
+    const ctx = context({ [notificationUrl("749", "2010")]: pdf("cn-749-2010.pdf") })
+    const notice = {
+      reference: "C.N.749.2010",
+      number: "749",
+      year: "2010",
+      date: "15 December 2010",
+      type: "adoption",
+    }
+    const detail = await noticeDetail(ctx, notice)
+    assert.ok(detail.binding)
+    assert.deepStrictEqual(detail.symbols, [])
+    await assert.rejects(noticeDetail(ctx, { ...notice, type: "Amendments" }), /원문 기호/)
   })
 })
