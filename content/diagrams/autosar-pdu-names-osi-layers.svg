@@ -38,7 +38,7 @@
     <text x="210" y="162" text-anchor="end">I-PDU</text>
     <text x="318" y="202">I-PDU</text>
     <text x="210" y="242" text-anchor="end">N-PDU</text>
-    <text x="270" y="322">L-PDU</text>
+    <text x="270" y="322">L-SDU</text>
     <text x="270" y="402">L-PDU</text>
   </g>
 

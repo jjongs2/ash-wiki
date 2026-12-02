@@ -5,11 +5,11 @@ tags:
 verified: 2026-09-30
 ---
 
-**스핀락**(spinlock)은 [[critical-section#락|락]]이 풀릴 때까지 락 변수를 되풀이해 검사하며 기다리는 락이다. 기다리는 쪽은 블록되지 않고, 기다리는 동안에도 CPU를 쓰며 돈다.[@autosar-cp-sws-os-2025][@ieee-1003-1-rationale-threads-2024] [[autosar-os|AUTOSAR R25-11 OS]] 명세는 스핀락을 바쁜 대기(busy waiting) 메커니즘으로 정의한다.[@autosar-cp-sws-os-2025]
+**스핀락**(spinlock)은 [[critical-section#락|락]]이 풀릴 때까지 락 변수를 되풀이해 검사하며 기다리는 락이다. 기다리는 쪽은 블록되지 않고, 기다리는 동안에도 CPU를 쓰며 돈다.[@autosar-cp-sws-os-2026][@ieee-1003-1-rationale-threads-2024] [[autosar|AUTOSAR]] R26-11의 [[autosar-os|OS]] 명세는 스핀락을 바쁜 대기(busy waiting) 메커니즘으로 정의한다.[@autosar-cp-sws-os-2026]
 
 ## 원자 명령
 
-스핀락은 대개 락 변수를 원자 연산으로 검사하고 고친다.[@autosar-cp-sws-os-2025][@ieee-1003-1-rationale-threads-2024] Intel 64·IA-32의 `CMPXCHG`는 [[semaphore|세마포어]]가 비었는지 검사하고, 비었으면 할당됨으로 표시하는 일을 끊기지 않는 한 동작으로 한다. 그래서 단일 프로세서 시스템에서는 여러 명령으로 세마포어를 검사하고 고칠 때처럼 보호 수준 0으로 바꿔 인터럽트를 끌 필요가 없다.[@intel-sdm-vol1-2026]
+스핀락은 대개 락 변수를 원자 연산으로 검사하고 고친다.[@autosar-cp-sws-os-2026][@ieee-1003-1-rationale-threads-2024] Intel 64·IA-32의 `CMPXCHG`는 [[semaphore|세마포어]]가 비었는지 검사하고, 비었으면 할당됨으로 표시하는 일을 끊기지 않는 한 동작으로 한다. 그래서 단일 프로세서 시스템에서는 여러 명령으로 세마포어를 검사하고 고칠 때처럼 보호 수준 0으로 바꿔 인터럽트를 끌 필요가 없다.[@intel-sdm-vol1-2026]
 
 - **test-and-set**: 비트의 옛 값을 돌려주면서 같은 동작 안에서 그 비트를 1로 쓴다.[@intel-sdm-vol1-2026][@linux-kernel-api-2026] test-and-set이나 교환으로 락을 잡을 때 돌려받은 옛 값이 0(비었음)이면 락을 얻은 것이다.[@linux-kernel-api-2026][@intel-sdm-vol3a-2026]
 - **compare-and-swap**: 메모리 위치의 값이 기대값과 같을 때만 새 값으로 바꾸고, 다르면 그대로 둔다.[@intel-sdm-vol1-2026][@linux-driver-basics-2026] Linux 커널의 `atomic_cmpxchg`는 원래 값을 돌려준다.[@linux-driver-basics-2026] Intel 64·IA-32의 `CMPXCHG`는 값이 다르면 원래 값을 `EAX`에 싣고, 비교 결과를 `EFLAGS` 상태 플래그에 남긴다.[@intel-sdm-vol1-2026]
@@ -34,11 +34,11 @@ POSIX.1-2024는 `pthread_spin_lock`이 락을 다른 스레드가 쥐고 있지 
 
 근거 설명에 따르면 스핀락은 주로 공유 메모리 다중 프로세서에 알맞은, 매우 낮은 수준의 동기화 수단이다. 스핀 대기 시간은 경쟁하는 스레드가 저마다 제 프로세서에서 돌 때는 몇 사이클이지만, 모든 스레드가 한 프로세서를 나눠 쓰면 끝없이 길어질 수 있다. 그래서 이 근거 설명은 단일 프로세서에서 스핀락을 권하지 않는다.[@ieee-1003-1-rationale-threads-2024]
 
-락을 쥔 쪽보다 앞서 실행되는 쪽(더 높은 우선순위의 태스크나, 쥔 쪽을 인터럽트한 처리)이 같은 프로세서에서 같은 락을 잡으려고 돌면, 쥔 쪽이 실행되지 못해 락이 풀리지 않고 [[deadlock|교착 상태]]가 된다.[@autosar-cp-sws-os-2025][@linux-locking-guide-2026]
+락을 쥔 쪽보다 앞서 실행되는 쪽(더 높은 우선순위의 태스크나, 쥔 쪽을 인터럽트한 처리)이 같은 프로세서에서 같은 락을 잡으려고 돌면, 쥔 쪽이 실행되지 못해 락이 풀리지 않고 [[deadlock|교착 상태]]가 된다.[@autosar-cp-sws-os-2026][@linux-locking-guide-2026]
 
 `CONFIG_SMP` 없이 `CONFIG_PREEMPT`로 빌드한 Linux 커널에서 스핀락은 선점을 끄는 일만 하고, 둘 다 없이 빌드하면 스핀락은 아예 없다.[@linux-locking-guide-2026] Zephyr에서는 `CONFIG_SMP` 없이 빌드하면 스핀락이 돌지 않고, 자기 CPU의 인터럽트를 가리는 일로 줄어든다.[@zephyr-spinlocks-2026] RTEMS의 인터럽트 락은 SMP 락 위에 얹은 API로, 단일 프로세서 구성에서는 인터럽트를 끄고 켜는 단순한 순서로 줄어든다.[@rtems-smp-interrupts-2025] [[preempt-rt|PREEMPT_RT]] 커널에서는 `spinlock_t`가 돌지 않고 잠드는 락이 된다.[@linux-preempt-rt-theory-2026]
 
-AUTOSAR R25-11 OS 명세는 [[osek-resource|resource]]로 이루는 상호 배제를 같은 코어의 태스크 사이로 한정한다. resource의 상한 프로토콜이 바꾸는 우선순위는 코어마다 따로라, 다른 코어의 접근에서는 [[critical-section|임계 구역]]을 지키지 못하기 때문이다. 이 명세는 서로 다른 코어의 태스크 사이 상호 배제에는 새 메커니즘인 스핀락을 둔다. 또 스핀락을 쥔 태스크가 `TerminateTask`, `ChainTask`, `WaitEvent`, `Schedule`로 스스로 실행을 내놓지 못하게 정하고, 스핀락을 `SuspendAllInterrupts`로 감싸는 일을 운영체제가 대신하는 설정 `OsSpinlockLockMethod`를 둔다. 이 명세는 같은 코어의 태스크나 [[osek-isr#Category 2|category 2 ISR]]이 이미 쥔 스핀락을 잡으려 하면 오류를 내도록 정한다. 같은 코어의 높은 우선순위 태스크가 그 락에서 돌면 교착 상태가 되기 때문이다.[@autosar-cp-sws-os-2025]
+AUTOSAR R26-11 OS 명세는 [[osek-resource|resource]]로 이루는 상호 배제를 같은 코어의 태스크 사이로 한정한다. resource의 상한 프로토콜이 바꾸는 우선순위는 코어마다 따로라, 다른 코어의 접근에서는 [[critical-section|임계 구역]]을 지키지 못하기 때문이다. 이 명세는 서로 다른 코어의 태스크 사이 상호 배제에는 새 메커니즘인 스핀락을 둔다. 또 스핀락을 쥔 태스크가 `TerminateTask`, `ChainTask`, `WaitEvent`, `Schedule`로 스스로 실행을 내놓지 못하게 정하고, 스핀락을 `SuspendAllInterrupts`로 감싸는 일을 운영체제가 대신하는 설정 `OsSpinlockLockMethod`를 둔다. 이 명세는 같은 코어의 태스크나 [[osek-isr#Category 2|category 2 ISR]]이 이미 쥔 스핀락을 잡으려 하면 오류를 내도록 정한다. 같은 코어의 높은 우선순위 태스크가 그 락에서 돌면 교착 상태가 되기 때문이다.[@autosar-cp-sws-os-2026]
 
 ## 뮤텍스와의 차이
 

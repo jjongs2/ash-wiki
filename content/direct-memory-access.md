@@ -15,7 +15,7 @@ NXP S32K1xx에서는 ADC가 변환을 마치면 DMA 요청을 내게 할 수 있
 
 ![[diagrams/s32k1xx-adc-dma-transfer.svg]]
 
-[[autosar|AUTOSAR]] R25-11의 Ethernet Driver 명세는 하드웨어가 지원하면, 상위 층의 송신 데이터를 송신 큐로 옮기는 데 DMA 같은 하드웨어 지원 데이터 전송을 쓰도록 설정할 수 있게 하고, 이 전송이 CPU 부하를 덜기를 권한다. 전송마다 준비에 CPU가 들어서, 준비가 데이터 전송 자체만큼 CPU를 쓰면 CPU 성능에 나쁘다. 그래서 이 명세는 [[ethernet|이더넷]] 컨트롤러마다 데이터 길이 문턱값 $L_\mathrm{th}$를 설정하게 하고, 송신할 데이터의 길이 $L$이 $L > L_\mathrm{th}$면 하드웨어 지원 전송으로, 아니면 CPU 복사로 옮기도록 정한다.[@autosar-cp-sws-ethernetdriver-2025]
+[[autosar|AUTOSAR]] R26-11의 Ethernet Driver 명세는 DMA처럼 하드웨어가 데이터를 원본 주소에서 목적지 주소로 비동기로 옮기는 복사를 **hardware supported data transfer**라 부른다. 상위 층이 송신 요청에 헤더와 페이로드 버퍼의 포인터를 넘기면서 그 버퍼가 송신 확인 때까지 유효하다고 알리면, 드라이버는 헤더와 페이로드의 포인터를 DMA 디스크립터에 넣는 식으로 하드웨어에 맞춰 [[ethernet|이더넷]] 프레임을 준비한다. 그렇게 알리지 않으면 드라이버는 데이터를 송신 큐로 동기 복사한다. 이 두 송신 방식을 정한 API(`Eth_ImmediateTransmit`)와 요구사항은 초안(draft) 상태다.[@autosar-cp-sws-ethernetdriver-2026]
 
 ## 전송의 시작
 

@@ -57,5 +57,5 @@
     <text x="253" y="137" text-anchor="middle">전환</text>
     <text x="394" y="219">ECU 리셋</text>
   </g>
-  <text x="20" y="434" font-size="12" fill="var(--text, #727981)">AUTOSAR R25-11: 부트로더로 전환할지는 세션마다의 설정(DcmDspSessionForBoot)이 정한다</text>
+  <text x="20" y="434" font-size="12" fill="var(--text, #727981)">AUTOSAR R26-11: 부트로더로 전환할지는 세션마다의 설정(DcmDspSessionForBoot)이 정한다</text>
 </svg>

@@ -9,11 +9,11 @@ aliases:
 verified: 2026-09-28
 ---
 
-**바이트 순서**(byte order)는 여러 바이트로 이루어진 값을 메모리에 둘 때 바이트를 주소 순서로 늘어놓는 순서다. 가장 낮은 주소에 최상위 바이트를 두는 방식을 **빅 엔디언**(big-endian), 최하위 바이트를 두는 방식을 **리틀 엔디언**(little-endian)이라 한다.[@ieee-1003-1-be16toh-2024][@autosar-cp-tps-systemtemplate-2025] 엔디언(endianness)이라고도 한다.[@ieee-1003-1-endian-h-2024][@arm-ddi-0487-2026] 예를 들어 `uint32_t` 값 `0x01020304`는 빅 엔디언에서 `01 02 03 04`, 리틀 엔디언에서 `04 03 02 01` 네 바이트로 표현된다.[@ieee-1003-1-be16toh-2024]
+**바이트 순서**(byte order)는 여러 바이트로 이루어진 값을 메모리에 둘 때 바이트를 주소 순서로 늘어놓는 순서다. 가장 낮은 주소에 최상위 바이트를 두는 방식을 **빅 엔디언**(big-endian), 최하위 바이트를 두는 방식을 **리틀 엔디언**(little-endian)이라 한다.[@ieee-1003-1-be16toh-2024][@autosar-cp-tps-systemtemplate-2026] 엔디언(endianness)이라고도 한다.[@ieee-1003-1-endian-h-2024][@arm-ddi-0487-2026] 예를 들어 `uint32_t` 값 `0x01020304`는 빅 엔디언에서 `01 02 03 04`, 리틀 엔디언에서 `04 03 02 01` 네 바이트로 표현된다.[@ieee-1003-1-be16toh-2024]
 
 ![[diagrams/byte-order-big-little-endian.svg]]
 
-바이트 순서는 서로 다른 처리 장치 사이의 통신에서 중요하다.[@autosar-cp-tps-systemtemplate-2025][@gnu-glibc-manual-2026]
+바이트 순서는 서로 다른 처리 장치 사이의 통신에서 중요하다.[@autosar-cp-tps-systemtemplate-2026][@gnu-glibc-manual-2026]
 
 ## 네트워크 바이트 순서
 
@@ -35,6 +35,6 @@ RISC-V 명령어 집합 매뉴얼 1권 20260120판은 기본 명령어 집합의
 
 ## 차량 통신
 
-[[some-ip|SOME/IP]] 명세는 헤더 필드를 모두 네트워크 바이트 순서로 인코딩하도록 정한다. 페이로드 파라미터의 바이트 순서는 설정 파라미터 `BYTE_ORDER`가 정한다. 값은 `mostSignificantByteFirst`, `mostSignificantByteLast`, `opaque`이고, 기본값은 `mostSignificantByteFirst`(빅 엔디언)다. 길이 필드, TLV(Tag Length Value) 태그, 유니언의 타입 필드 같은 일부 페이로드 필드는 `BYTE_ORDER`와 상관없이 네트워크 바이트 순서다.[@autosar-fo-prs-someipprotocol-2025]
+[[autosar|AUTOSAR]] R26-11의 [[some-ip|SOME/IP]] 명세는 헤더 필드를 모두 네트워크 바이트 순서로 인코딩하도록 정한다. 페이로드 파라미터의 바이트 순서는 설정 파라미터 `BYTE_ORDER`가 정한다. 값은 `mostSignificantByteFirst`, `mostSignificantByteLast`, `opaque`이고, 기본값은 `mostSignificantByteFirst`(빅 엔디언)다. 길이 필드, TLV(Tag Length Value) 태그, 유니언의 타입 필드 같은 일부 페이로드 필드는 `BYTE_ORDER`와 상관없이 네트워크 바이트 순서다.[@autosar-fo-prs-someipprotocol-2026]
 
-[[autosar-com|AUTOSAR COM]]은 시그널마다 네트워크 표현의 엔디언을 설정 파라미터 `ComSignalEndianness`로 정하며, 값으로 `BIG_ENDIAN`, `LITTLE_ENDIAN`, `OPAQUE`를 둔다.[@autosar-cp-sws-com-2025] AUTOSAR R25-11 System Template은 빅 엔디언을 Motorola 형식, 리틀 엔디언을 Intel 형식이라고도 부른다.[@autosar-cp-tps-systemtemplate-2025]
+[[autosar-com|AUTOSAR COM]]은 시그널마다 네트워크 표현의 엔디언을 설정 파라미터 `ComSignalEndianness`로 정하며, 값으로 `BIG_ENDIAN`, `LITTLE_ENDIAN`, `OPAQUE`를 둔다.[@autosar-cp-sws-com-2026] AUTOSAR R26-11 System Template은 빅 엔디언을 Motorola 형식, 리틀 엔디언을 Intel 형식이라고도 부른다.[@autosar-cp-tps-systemtemplate-2026]

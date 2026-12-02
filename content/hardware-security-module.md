@@ -22,9 +22,9 @@ ENISA(EU의 [[cybersecurity|사이버보안]] 기관)의 2019년 보고서 Good 
 
 ![[diagrams/hsm-aurix-tc3xx-structure.svg]]
 
-**SHE**(Secure Hardware Extension)는 HIS(독일 완성차 업체들의 소프트웨어 공동 표준 이니셔티브)가 정한 온칩 보안 확장으로, 키 저장 영역과 AES [[symmetric-key-cryptography#블록 암호와 스트림 암호|블록 암호]]를 두고 모든 암호 연산을 AES-128로 처리한다.[@autosar-fo-tr-securehardwareextensions-2025][@his-wg-assessment-2006]
+**SHE**(Secure Hardware Extension)는 HIS(독일 완성차 업체들의 소프트웨어 공동 표준 이니셔티브)가 정한 온칩 보안 확장으로, 키 저장 영역과 AES [[symmetric-key-cryptography#블록 암호와 스트림 암호|블록 암호]]를 두고 모든 암호 연산을 AES-128로 처리한다.[@autosar-fo-tr-securehardwareextensions-2026][@his-wg-assessment-2006]
 
-[[autosar|AUTOSAR]] R25-11의 [[autosar-layered-architecture|Layered Software Architecture]]는 SHE나 HSM 같은 온칩 암호 장치를 [[microcontroller-abstraction-layer|MCAL]]의 [[autosar-crypto-stack#Crypto Interface와 Crypto Driver|Crypto Driver]]가 다루게 한다.[@autosar-cp-exp-layeredsoftwarearchitecture-2025]
+[[autosar|AUTOSAR]] R26-11의 [[autosar-layered-architecture|Layered Software Architecture]]는 SHE나 HSM 같은 온칩 암호 장치를 [[microcontroller-abstraction-layer|MCAL]]의 [[autosar-crypto-stack#Crypto Interface와 Crypto Driver|Crypto Driver]]가 다루게 한다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026]
 
 ## EVITA의 HSM 등급
 

@@ -8,7 +8,7 @@ aliases:
 verified: 2026-11-07
 ---
 
-[[autosar|AUTOSAR]] R25-11 용어집은 **하이퍼바이저**를 물리 머신 하나에서 가상 머신 여럿을 제공하고 관리하는 저수준 소프트웨어로 정의한다. 하이퍼바이저는 따로 된 소프트웨어일 수도, 운영체제의 기능으로 들어 있을 수도 있다. 물리 자원은 가상 머신 하나에 전용으로 배정하거나, 하이퍼바이저가 관리하는 가상 장치를 거쳐 여러 가상 머신이 함께 쓰게 한다.[@autosar-fo-tr-glossary-2025]
+[[autosar|AUTOSAR]] R26-11 용어집은 **하이퍼바이저**를 물리 머신 하나에서 가상 머신 여럿을 제공하고 관리하는 저수준 소프트웨어로 정의한다. 하이퍼바이저는 따로 된 소프트웨어일 수도, 운영체제의 기능으로 들어 있을 수도 있다. 물리 자원은 가상 머신 하나에 전용으로 배정하거나, 하이퍼바이저가 관리하는 가상 장치를 거쳐 여러 가상 머신이 함께 쓰게 한다.[@autosar-fo-tr-glossary-2026]
 
 하이퍼바이저는 가상 머신(VM, Virtual Machine)을 관리하며, VMM(Virtual Machine Monitor)이라고도 부른다.[@guo-virtualisation-technologies-2025] 차량에서는 여러 [[electronic-control-unit|ECU]]의 기능을 프로세서나 [[microcontroller|MCU]] 하나에 모으면서, 그 기능들이 [[freedom-from-interference|freedom from interference]]를 지키도록 서로 떼어 놓는 데 가상화를 쓴다.[@renesas-ecu-virtualization-2022][@nxp-s32n55fs-2024]
 

@@ -23,7 +23,7 @@ FreeRTOS 커널 책에 따르면 `PORTA |= 0x01` 같은 C 문장은 보통 값�
 
 임계 구역 동안 인터럽트를 모두 끄면 그 구간은 인터럽트에 끊기지 않는다.[@osek-os-2-2-3-2005][@microchip-harmony-osal-2018] FreeRTOS에서는 선점형 [[context-switch|context switch]]가 인터럽트 안에서만 일어나므로, `taskENTER_CRITICAL()`로 인터럽트를 끈 태스크는 임계 구역을 나올 때까지 실행 상태에 머문다. 다만 `configMAX_SYSCALL_INTERRUPT_PRIORITY`를 쓰는 FreeRTOS 포트에서는 그 우선순위 이하의 인터럽트만 꺼지고, 더 높은 인터럽트는 켜진 채 남는다.[@freertos-taskenter-critical-2026]
 
-[[autosar-os|AUTOSAR R25-11 OS]] 명세는 인터럽트 금지가 그것을 호출한 코어에만 걸리게 정한다. 그래서 다른 코어에서는 스케줄링과 인터럽트 처리가 계속된다.[@autosar-cp-sws-os-2025] Zephyr와 RTEMS(Real-Time Executive for Multiprocessor Systems) 문서에 따르면 SMP(Symmetric Multiprocessing) 시스템에서 한 프로세서의 인터럽트를 가려도 다른 프로세서가 같은 데이터에 동시에 접근하는 것은 막지 못하므로, 인터럽트 금지만으로는 시스템 전체의 상호 배제가 되지 않는다.[@zephyr-smp-2026][@rtems-smp-interrupts-2025] [[preempt-rt|PREEMPT_RT]] 커널에서는 `spinlock_t`를 잡는 `spin_lock_irq` 같은 `_irq` 접미사 함수도 인터럽트를 끄지 않는다.[@linux-locktypes-2026]
+AUTOSAR R26-11의 [[autosar-os|OS]] 명세는 인터럽트 금지가 그것을 호출한 코어에만 걸리게 정한다. 그래서 다른 코어에서는 스케줄링과 인터럽트 처리가 계속된다.[@autosar-cp-sws-os-2026] Zephyr와 RTEMS(Real-Time Executive for Multiprocessor Systems) 문서에 따르면 SMP(Symmetric Multiprocessing) 시스템에서 한 프로세서의 인터럽트를 가려도 다른 프로세서가 같은 데이터에 동시에 접근하는 것은 막지 못하므로, 인터럽트 금지만으로는 시스템 전체의 상호 배제가 되지 않는다.[@zephyr-smp-2026][@rtems-smp-interrupts-2025] [[preempt-rt|PREEMPT_RT]] 커널에서는 `spinlock_t`를 잡는 `spin_lock_irq` 같은 `_irq` 접미사 함수도 인터럽트를 끄지 않는다.[@linux-locktypes-2026]
 
 인터럽트를 끄는 임계 구역은 짧게 둔다.[@osek-os-2-2-3-2005][@freertos-taskenter-critical-2026] 인터럽트를 끄는 임계 구역이 길면 [[deferred-interrupt-handling#인터럽트 지연과 응답|인터럽트 응답 시간]]이 나빠진다.[@freertos-taskenter-critical-2026][@micrium-ucos-ii-rtsc-2026]
 
@@ -50,7 +50,7 @@ RTEMS의 단일 프로세서 구성에서는 스레드의 선점을 꺼서 스�
 
 ## 락
 
-락은 공유 자원마다 하나씩 두고, 자원에 접근하기 전에 잡고 다 쓴 뒤 푼다.[@freertos-resource-management-2026][@arm-100934-2017] 락이 이미 잡혀 있을 때 뮤텍스는 잡으려는 쪽을 뮤텍스를 쓸 수 있게 될 때까지 블록시키고[@ieee-1003-1-pthread-mutex-lock-2024][@freertos-mutexes-2026], 스핀락은 락이 풀릴 때까지 루프를 돌며 되풀이해 검사한다.[@autosar-cp-sws-os-2025][@ieee-1003-1-pthread-spin-lock-2024]
+락은 공유 자원마다 하나씩 두고, 자원에 접근하기 전에 잡고 다 쓴 뒤 푼다.[@freertos-resource-management-2026][@arm-100934-2017] 락이 이미 잡혀 있을 때 뮤텍스는 잡으려는 쪽을 뮤텍스를 쓸 수 있게 될 때까지 블록시키고[@ieee-1003-1-pthread-mutex-lock-2024][@freertos-mutexes-2026], 스핀락은 락이 풀릴 때까지 루프를 돌며 되풀이해 검사한다.[@autosar-cp-sws-os-2026][@ieee-1003-1-pthread-spin-lock-2024]
 
 락으로 상호 배제를 이루면 [[deadlock|교착 상태]]와 [[priority-inversion|우선순위 역전]]이 생길 수 있다.[@osek-os-2-2-3-2005][@freertos-resource-management-2026]
 
@@ -58,4 +58,4 @@ RTEMS의 단일 프로세서 구성에서는 스레드의 선점을 꺼서 스�
 
 OSEK/VDX OS 2.2.3 명세는 [[osek-resource|resource]]를 얻은 태스크의 우선순위를 미리 정한 상한까지 올리게 해, 같은 resource를 쓰는 다른 태스크가 그동안 실행되지 못하게 한다.[@osek-os-2-2-3-2005] 규칙은 [[osek-resource#Ceiling priority|ceiling priority]], 일반형은 [[priority-ceiling-protocol|우선순위 상한 프로토콜]]에서 다룬다.
 
-AUTOSAR R25-11 OS 명세는 resource로 이루는 상호 배제를 같은 코어의 태스크 사이로 한정한다.[@autosar-cp-sws-os-2025]
+AUTOSAR R26-11 OS 명세는 resource로 이루는 상호 배제를 같은 코어의 태스크 사이로 한정한다.[@autosar-cp-sws-os-2026]

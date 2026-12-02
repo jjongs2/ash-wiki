@@ -8,7 +8,7 @@ verified: 2026-09-29
 
 ISO/IEC 2382:2015는 **게이트웨이**(gateway)를 네트워크 구조가 서로 다른 두 컴퓨터 네트워크를 잇는 기능 단위로 정의하고[@iso-iec-2382-obp-2015], IEC 60050은 네트워크 구조와 프로토콜이 서로 다른 두 컴퓨터 네트워크를 잇는 기능 단위로 정의한다.[@iec-60050-732-01-17-2010]
 
-차량에서는 [[can|CAN]], [[lin|LIN]], [[flexray|FlexRay]], [[ethernet|이더넷]]처럼 서로 다른 차량 네트워크를 잇는 [[electronic-control-unit|ECU]]가 게이트웨이 역할을 한다.[@nxp-autogwdevwpus-2018][@autosar-cp-sws-pdurouter-2025] NXP 백서에 따르면 차량 게이트웨이는 호환되지 않는 네트워크 사이에서 데이터와 제어 정보를 변환해 둘이 통신할 수 있게 한다.[@nxp-autogwdevwpus-2018]
+차량에서는 [[can|CAN]], [[lin|LIN]], [[flexray|FlexRay]], [[ethernet|이더넷]]처럼 서로 다른 차량 네트워크를 잇는 [[electronic-control-unit|ECU]]가 게이트웨이 역할을 한다.[@nxp-autogwdevwpus-2018][@autosar-cp-sws-pdurouter-2026] NXP 백서에 따르면 차량 게이트웨이는 호환되지 않는 네트워크 사이에서 데이터와 제어 정보를 변환해 둘이 통신할 수 있게 한다.[@nxp-autogwdevwpus-2018]
 
 SAE 기술 논문 931808에 따르면 데이터율 요구가 다른 하위 네트워크들은 브리지나 게이트웨이로 이어져 차량 전체의 데이터 일관성을 지킨다. 이 논문은 그 예로 [[sae-j1850|J1850]](Class B)과 CAN(Class C)을 잇는 브리지를 다룬다.[@sae-931808-1993] SAE Class는 [[vehicle-bus#비트율|차량 버스]]에서 다룬다.
 
@@ -26,25 +26,23 @@ Bosch에 따르면 옛 차량에서는 바디 컴퓨터 같은 ECU 안에 게이
 
 ## AUTOSAR의 게이트웨이
 
-[[autosar|AUTOSAR]] R25-11 용어집은 게이트웨이를 [[autosar-classic-platform|Classic Platform]] ECU 안에서 CAN 시스템 하나나 FlexRay 채널 하나 같은 두 통신 시스템 사이의 프레임이나 시그널 매핑을 하는 기능으로 정의한다.[@autosar-fo-tr-glossary-2025]
+[[autosar|AUTOSAR]] R26-11 용어집은 게이트웨이를 [[autosar-classic-platform|Classic Platform]] ECU 안에서 CAN 시스템 하나나 FlexRay 채널 하나 같은 두 통신 시스템 사이의 프레임이나 시그널 매핑을 하는 기능으로 정의한다.[@autosar-fo-tr-glossary-2026]
 
 ## PDU 게이트웨이
 
-AUTOSAR R25-11의 [[pdu-router|PDU Router]] 명세는 I-PDU(Interaction Layer Protocol Data Unit)를 라우팅하는 모듈로 PDU Router를 둔다. [[pdu-router#상위 모듈과 하위 모듈|통신 인터페이스 모듈]]로 받은 I-PDU는 같은 통신 인터페이스 모듈이나 다른 통신 인터페이스 모듈로 곧바로 보내고, TP(Transport Protocol) 모듈로 받은 I-PDU도 같은 TP 모듈이나 다른 TP 모듈로 보낸다. 명세는 이 동작을 **PDU Gateway**라 부른다. PDU Router의 라우팅은 I-PDU를 고치지 않는다. PDU Router는 받은 I-PDU 하나를 여러 목적지로 한꺼번에 보낼 수 있다(1:n). 1:1과 n:1도 지원하지만 n:m은 지원하지 않는다. 통신 인터페이스 모듈 사이에서 주기나 rate가 다른 I-PDU를 라우팅하는 rate conversion은 PDU Router가 지원하지 않는다. 이때는 I-PDU를 [[autosar-com|AUTOSAR COM]]으로 보내 시그널 게이트웨이로 처리한다.[@autosar-cp-sws-pdurouter-2025]
+AUTOSAR R26-11의 [[pdu-router|PDU Router]] 명세는 I-PDU(Interaction Layer Protocol Data Unit)를 라우팅하는 모듈로 PDU Router를 둔다. [[pdu-router#상위 모듈과 하위 모듈|통신 인터페이스 모듈]]로 받은 I-PDU는 같은 통신 인터페이스 모듈이나 다른 통신 인터페이스 모듈로 곧바로 보내고, TP(Transport Protocol) 모듈로 받은 I-PDU도 같은 TP 모듈이나 다른 TP 모듈로 보낸다. 명세는 이 동작을 **PDU Gateway**라 부른다. PDU Router의 라우팅은 I-PDU를 고치지 않는다. PDU Router는 받은 I-PDU 하나를 여러 목적지로 한꺼번에 보낼 수 있다(1:n). 1:1과 n:1도 지원하지만 n:m은 지원하지 않는다. 통신 인터페이스 모듈 사이에서 주기나 rate가 다른 I-PDU를 라우팅하는 rate conversion은 PDU Router가 지원하지 않는다. 이 기능은 [[autosar-com|AUTOSAR COM]] 같은 상위 모듈과 함께 지원한다.[@autosar-cp-sws-pdurouter-2026][@autosar-cp-sws-diagnosticcommunicationmanager-2026]
 
 ## 시그널 게이트웨이
 
-AUTOSAR COM은 받은 I-PDU의 [[signal-based-communication|시그널]]과 [[autosar-com#시그널과 I-PDU|그룹 시그널]]을 송신할 I-PDU로 옮기는 시그널 게이트웨이를 둔다. 옮길 관계는 `ComGwMapping`으로 정적으로 설정하고, 라우팅하는 시그널의 값은 설정에 따라 송신할 시그널로 복사한다.[@autosar-cp-sws-com-2025] 게이트웨이 요구사항은 시그널 게이트웨이가 COM의 packing·unpacking과 타임아웃 처리 메커니즘을 쓰고, 개별 시그널을 I-PDU 사이에서 1:n으로 라우팅하도록 요구한다. 받은 시그널은 여러 버스로 보낼 수 있다.[@autosar-cp-rs-gateway-2025]
+AUTOSAR COM은 받은 I-PDU의 [[signal-based-communication|시그널]]과 [[autosar-com#시그널과 I-PDU|그룹 시그널]]을 송신할 I-PDU로 옮기는 시그널 게이트웨이를 둔다. 옮길 관계는 `ComGwMapping`으로 정적으로 설정하고, 라우팅하는 시그널의 값은 설정에 따라 송신할 시그널로 복사한다. 시그널 하나는 여러 목적지로 라우팅할 수 있다(1:n). 시그널 게이트웨이가 시그널을 보낼 때의 처리는 [[autosar-software-component|소프트웨어 컴포넌트]]가 보낼 때와 다르지 않다.[@autosar-cp-sws-com-2026]
 
 ![[diagrams/pdu-signal-gateway.svg]]
 
-이 명세는 시그널 라우팅의 쓰임새로 세 가지를 든다. 여러 ECU의 시그널을 모아 한 ECU가 받는 I-PDU 수를 줄이는 일, 게이트웨이가 보내는 I-PDU 수를 줄이는 일, 이어진 버스들의 페이로드 길이 차이에 맞추는 일이다.[@autosar-cp-rs-gateway-2025]
-
-시그널 게이트웨이는 라우팅할 시그널의 [[autosar-com#수신 notification과 감시|데드라인 감시]] 타임아웃을 무시한다. 소스 버스에서 메시지가 빠진 것을 게이트웨이 뒤의 ECU가 알아챌 수 있도록, 데드라인 감시할 송신 시그널 가운데 [[autosar-com#전송 속성과 전송 모드|n-times나 direct 송신]]이 아닌 것에만 update bit를 둔다. 타임아웃 동안 갱신되지 않은 update bit는 지워진 채로 남고, 받는 노드는 데드라인 감시로 타임아웃을 응용에 알린다.[@autosar-cp-rs-gateway-2025]
+시그널 게이트웨이는 라우팅할 시그널과 그룹 시그널의 [[autosar-com#수신 notification과 감시|데드라인 감시]] 타임아웃이 지나도 그 시그널을 라우팅한다. 송신할 시그널에 update bit를 설정하면, 받는 노드는 송신자가 시그널을 실제로 갱신했는지 시그널 게이트웨이가 되풀이해 보낸 것인지 가릴 수 있다.[@autosar-cp-sws-com-2026]
 
 ## AUTOSAR 게이트웨이의 라우팅 규칙
 
-이 명세는 게이트웨이가 라우팅 설정을 동적으로 바꾸지 않도록 한다. 모든 라우팅 경로는 정적으로 정하며, [[osi-model#서비스와 프로토콜|PDU]], L-SDU(Link Layer Service Data Unit), 시그널의 내용에 따라 달라지지 않는다. 복잡도를 줄이고 게이트웨이를 결정적으로 만들기 위해서다. 같은 PDU, 같은 L-SDU, 같은 시그널의 서로 다른 인스턴스는 시간 순서를 지켜야 한다. 일부 인스턴스를 잃는 것은 이 규칙을 어기는 것이 아니며, 같은 버스의 서로 다른 PDU끼리나 다른 버스로 보내는 같은 PDU끼리의 순서는 지키지 않아도 된다. 이 명세는 이 규칙이 쓰이는 경우로, PDU와 시그널의 순서가 사용자 조작의 순서를 나타낼 수 있는 경우와 ECU가 실행할 명령의 순서를 나타내는 경우를 든다.[@autosar-cp-rs-gateway-2025]
+PDU Router와 [[pdu-router#상위 모듈과 하위 모듈|L-SDU Router]]는 정적으로 정한 식별자로 라우팅하고, 실행 중에 [[osi-model#서비스와 프로토콜|PDU]]의 페이로드 같은 내용에 따라 동적으로 라우팅하지 않는다.[@autosar-cp-sws-pdurouter-2026][@autosar-cp-sws-lsdurouter-2026] 시그널 게이트웨이의 경로도 라우팅하는 시그널과 그룹 시그널의 내용과 상관없이 설정한다.[@autosar-cp-sws-com-2026]
 
 ## 진단 게이트웨이
 
@@ -52,7 +50,7 @@ AUTOSAR COM은 받은 I-PDU의 [[signal-based-communication|시그널]]과 [[aut
 
 ## 네트워크 관리
 
-[[autosar-network-management|AUTOSAR Nm]]은 게이트웨이 ECU가 이어진 여러 버스를 함께 잠재우는 NM(Network Management) Coordinator 기능을 선택 기능으로 둔다.[@autosar-cp-sws-networkmanagementinterface-2025]
+[[autosar-network-management|AUTOSAR Nm]]은 게이트웨이 ECU가 이어진 여러 버스를 함께 잠재우는 NM(Network Management) Coordinator 기능을 선택 기능으로 둔다.[@autosar-cp-sws-networkmanagementinterface-2026][@autosar-cp-exp-layeredsoftwarearchitecture-2026]
 
 ## 네트워크 분리
 

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="65 -5 523.5 323.5" font-family="IBM Plex Sans, IBM Plex Sans KR, sans-serif" text-rendering="geometricPrecision" font-size="14" fill="none" aria-label="Data age와 Reaction 지연">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="65 -5 482 323.5" font-family="IBM Plex Sans, IBM Plex Sans KR, sans-serif" text-rendering="geometricPrecision" font-size="14" fill="none" aria-label="Data age와 Reaction 지연">
   <style>@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap");</style>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -67,12 +67,6 @@
     <path d="M311.5 70 C 399 72, 431 80, 437 99" />
     <path d="M330.5 120 C 334.5 130, 338.5 138, 342 149" />
     <path d="M406.5 120 C 410.5 130, 414.5 138, 418 149" />
-  </g>
-
-  <!-- 샘플링 -->
-  <g font-size="12" fill="var(--text, #727981)">
-    <text x="492" y="89">oversampling</text>
-    <text x="492" y="139">undersampling</text>
   </g>
 
   <!-- 시간 축 -->

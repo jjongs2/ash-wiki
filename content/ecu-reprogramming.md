@@ -10,21 +10,21 @@ verified: 2026-10-03
 
 ## AUTOSAR Dcm의 부트로더 전환
 
-[[autosar|AUTOSAR]] R25-11의 Dcm(Diagnostic Communication Manager) 명세는 [[uds|UDS]]의 DiagnosticSessionControl로 요청된 세션이 [[bootloader|부트로더]] 전환을 허용하도록 설정돼 있으면(`DcmDspSessionForBoot`), Dcm이 모드 전환을 일으켜 OEM 부트로더나 시스템 공급자 부트로더로 넘어갈 준비를 하도록 정한다. Dcm은 이 모드 전환으로 [[basic-software-mode-manager|BswM]]에 부트로더로 넘어갈 준비를 하라고 알린다. Dcm은 SubFunction `0x02`로 [[uds#진단 세션|프로그래밍 세션]]을 시작하는 DiagnosticSessionControl 요청을 받으면 `Dcm_SetProgConditions`로 재프로그래밍을 요청하는 ReprogrammingRequest 플래그를 세운다. 이 명세는 Dcm을 부트로더 안에서 쓰도록 의도하지 않는다.[@autosar-cp-sws-diagnosticcommunicationmanager-2025]
+[[autosar|AUTOSAR]] R26-11의 Dcm(Diagnostic Communication Manager) 명세는 [[uds|UDS]]의 DiagnosticSessionControl로 요청된 세션이 [[bootloader|부트로더]] 전환을 허용하도록 설정돼 있으면(`DcmDspSessionForBoot`), Dcm이 모드 전환을 일으켜 OEM 부트로더나 시스템 공급자 부트로더로 넘어갈 준비를 하도록 정한다. Dcm은 이 모드 전환으로 [[basic-software-mode-manager|BswM]]에 부트로더로 넘어갈 준비를 하라고 알린다. Dcm은 SubFunction `0x02`로 [[uds#진단 세션|프로그래밍 세션]]을 시작하는 DiagnosticSessionControl 요청을 받으면 `Dcm_SetProgConditions`로 재프로그래밍을 요청하는 ReprogrammingRequest 플래그를 세운다. 이 명세는 Dcm을 부트로더 안에서 쓰도록 의도하지 않는다.[@autosar-cp-sws-diagnosticcommunicationmanager-2026]
 
-부트로더가 응용 프로그램 재프로그래밍을 마치면 ApplUpdated 플래그를 갱신한다. ECU가 리셋된 뒤 새로 프로그래밍된 응용 프로그램이 처음 시작되면, Dcm은 `Dcm_GetProgConditions`로 이 플래그를 읽어 BswM에 응용 프로그램이 갱신됐음을 알린다.[@autosar-cp-sws-diagnosticcommunicationmanager-2025]
+부트로더가 응용 프로그램 재프로그래밍을 마치면 ApplUpdated 플래그를 갱신한다. ECU가 리셋된 뒤 새로 프로그래밍된 응용 프로그램이 처음 시작되면, Dcm은 `Dcm_GetProgConditions`로 이 플래그를 읽어 BswM에 응용 프로그램이 갱신됐음을 알린다.[@autosar-cp-sws-diagnosticcommunicationmanager-2026]
 
 ![[diagrams/dcm-bootloader-jump-flow.svg]]
 
 ## 다운로드 서비스
 
-이 명세는 다운로드에 쓰는 세 서비스를 다음처럼 다룬다.[@autosar-cp-sws-diagnosticcommunicationmanager-2025]
+이 명세는 다운로드에 쓰는 세 서비스를 다음처럼 다룬다.[@autosar-cp-sws-diagnosticcommunicationmanager-2026]
 
 - RequestDownload: 다운로드의 시작을 요청한다. Dcm은 데이터를 쓸 서버 메모리의 시작 주소와 압축하기 전의 크기를 [[autosar-layered-architecture#Integration Code와 callout|callout]] `Dcm_ProcessRequestDownload`에 넘기고, 긍정 응답의 maxNumberOfBlockLength로 한 블록의 최대 길이를 돌려준다.
 - TransferData: 다운로드나 업로드 중에 데이터를 보낸다. Dcm은 그 앞에 RequestDownload나 RequestUpload를 받았는지 추적해 순서 오류를 검사하고, 블록 순서 계수기를 초기화한다.
-- RequestTransferExit: 다운로드나 업로드를 끝낸다.[@autosar-cp-sws-diagnosticcommunicationmanager-2025]
+- RequestTransferExit: 다운로드나 업로드를 끝낸다.[@autosar-cp-sws-diagnosticcommunicationmanager-2026]
 
-같은 명세는 RequestDownload의 DataFormatIdentifier에서 상위 4비트를 압축 방식, 하위 4비트를 암호화 방식으로 둔다. 압축 방식의 `0x0`은 압축하지 않음, 암호화 방식의 `0x0`은 암호화하지 않음이고, 두 방식 모두 `0x1`부터 `0xF`는 제조사가 정하는 값이다.[@autosar-cp-sws-diagnosticcommunicationmanager-2025]
+같은 명세는 RequestDownload의 DataFormatIdentifier에서 상위 4비트를 압축 방식, 하위 4비트를 암호화 방식으로 둔다. 압축 방식의 `0x0`은 압축하지 않음, 암호화 방식의 `0x0`은 암호화하지 않음이고, 두 방식 모두 `0x1`부터 `0xF`는 제조사가 정하는 값이다.[@autosar-cp-sws-diagnosticcommunicationmanager-2026]
 
 ## Vector Flash Bootloader의 다운로드 시퀀스
 
@@ -46,12 +46,12 @@ Vector의 Flash Bootloader 기술 문서가 정한 UDS 다운로드 시퀀스에
 
 ISO 15765 시리즈는 점검, 진단, 수리를 위해 차량에 연결하는 외부 시험 장비를 전제한다. [[iso-15765-2|ISO 15765-2]]:2024는 차량 안의 CAN 네트워크가 진단 링크 커넥터에 연결된 외부 장치와 통신을 맺고 유지하고 끝내는 요구사항을 정한다.[@iso-15765-2-obp-2024] ISO 14229-1:2026은 테스터의 예로 정비사가 쓰는 오프보드 스캔 툴을 들고, ECU 안에 온보드 테스터를 구현해 차량 통신 링크에서 진단 서비스를 쓰는 것도 막지 않는다.[@iso-14229-1-obp-2026]
 
-AUTOSAR R25-11의 [[autosar-update-and-configuration-management|UCM]] 명세에서 UCM은 [[over-the-air-update|OTA 업데이트]]와 진단으로 하는 정비소 업데이트를 구별하지 않는다. 진단 응용 프로그램이나 [[autosar-update-and-configuration-management#Vehicle UCM|V-UCM]] 같은 UCM 클라이언트가 그 차이를 감추고 데이터와 순서 제어 명령을 UCM에 넘긴다.[@autosar-ap-sws-updateandconfigurationmanagement-2025] V-UCM은 [[autosar-classic-platform|Classic Platform]] ECU처럼 진단으로 플래시하는 플랫폼을 업데이트할 때 Flashing Adapter를 쓴다. Flashing Adapter는 OEM마다의 진단 시퀀스를 담고 D-PDU(Diagnostic Protocol Data Unit) API(ISO 22900-2)로 [[vehicle-bus|차량 버스]]의 ECU와 통신하며, 그 D-PDU API 구현은 CAN 위의 UDS와 DoIP 위의 UDS를 지원해야 한다.[@autosar-ap-sws-vehicleupdateandconfigurationmanagement-2025]
+AUTOSAR R26-11의 [[autosar-update-and-configuration-management|UCM]] 명세는 업데이트가 [[over-the-air-update|OTA 업데이트]]인지 진단으로 하는 정비소 업데이트인지가 UCM에 드러나지 않게 둔다. 진단 응용 프로그램이나 [[autosar-update-and-configuration-management#Vehicle UCM|V-UCM]] 같은 UCM 클라이언트가 그 차이를 감추고 데이터와 순서 제어 명령을 UCM에 넘긴다.[@autosar-ap-sws-updateandconfigurationmanagement-2026] V-UCM은 [[autosar-classic-platform|Classic Platform]] ECU처럼 진단으로 플래시하는 플랫폼을 업데이트할 때 Flashing Adapter를 쓴다. Flashing Adapter는 OEM마다의 진단 시퀀스를 담고 D-PDU(Diagnostic Protocol Data Unit) API(ISO 22900-2)로 [[vehicle-bus|차량 버스]]의 ECU와 통신하며, 그 D-PDU API 구현은 CAN 위의 UDS와 DoIP 위의 UDS를 지원해야 한다.[@autosar-ap-sws-vehicleupdateandconfigurationmanagement-2026]
 
 ![[diagrams/autosar-v-ucm-update-targets.svg]]
 
-Flashing Adapter는 업데이트 중 타임아웃 문제를 피하도록 Classic Platform ECU를 알맞은 업데이트 모드로 넣는 로직을 담는다. Flashing Adapter에서 대상 ECU로 가는 진단 통신의 데이터 전송은 우선순위가 더 높은 프로토콜의 통신이 끼면 끊길 수 있고, 그러면 Flashing Adapter는 프로젝트마다 정한 전략으로 끊김을 감지해 전송을 처음부터 다시 할 수 있다.[@autosar-ap-sws-vehicleupdateandconfigurationmanagement-2025]
+Flashing Adapter는 업데이트 중 타임아웃 문제를 피하도록 Classic Platform ECU를 알맞은 업데이트 모드로 넣는 로직을 담는다. Flashing Adapter에서 대상 ECU로 가는 진단 통신의 데이터 전송은 우선순위가 더 높은 프로토콜의 통신이 끼면 끊길 수 있고, 그러면 Flashing Adapter는 프로젝트마다 정한 전략으로 끊김을 감지해 전송을 처음부터 다시 할 수 있다.[@autosar-ap-sws-vehicleupdateandconfigurationmanagement-2026]
 
-진단 응용 프로그램은 UCM 클라이언트로서 V-UCM 없이 [[autosar-adaptive-platform|Adaptive Platform]]의 ECU나 [[autosar-adaptive-platform#Machine과 프로세스|Machine]] 하나를 업데이트하고, V-UCM 클라이언트로서는 차량 업데이트의 일부로 Adaptive, Classic, 독자 플랫폼의 어느 ECU든 업데이트한다. V-UCM 클라이언트일 때 진단 응용 프로그램은 OTA Client처럼 V-UCM의 서비스로 [[autosar-update-and-configuration-management#패키지|Vehicle Package와 Software Package]]를 넘긴다. 대상 ECU가 지금의 [[autosar-software-cluster#Adaptive Platform의 Software Cluster와의 차이|Software Cluster]]와 새 Software Cluster 사이를 전환할 수 없으면, 새 버전에서 옛 버전으로 롤백할 수 있도록 캠페인이 새 버전과 함께 지금 설치된 버전도 내려받게 하는 것이 권고된다.[@autosar-ap-sws-vehicleupdateandconfigurationmanagement-2025]
+진단 응용 프로그램은 UCM 클라이언트로서 V-UCM 없이 [[autosar-adaptive-platform|Adaptive Platform]]의 ECU나 [[autosar-adaptive-platform#Machine과 프로세스|Machine]] 하나를 업데이트하고, V-UCM 클라이언트로서는 차량 업데이트의 일부로 Adaptive, Classic, 독자 플랫폼의 어느 ECU든 업데이트한다. V-UCM 클라이언트일 때 진단 응용 프로그램은 OTA Client처럼 V-UCM의 서비스로 [[autosar-update-and-configuration-management#패키지|Vehicle Package와 Software Package]]를 넘긴다. 대상 ECU가 지금의 [[autosar-software-cluster#Adaptive Platform의 Software Cluster와의 차이|Software Cluster]]와 새 Software Cluster 사이를 전환할 수 없으면, 새 버전에서 옛 버전으로 롤백할 수 있도록 캠페인이 새 버전과 함께 지금 설치된 버전도 내려받게 하는 것이 권고된다.[@autosar-ap-sws-vehicleupdateandconfigurationmanagement-2026]
 
 NHTSA의 2022년 모범 사례는 차량과 진단 도구의 제조사가 진단과 재프로그래밍을 할 수 있는 도구의 차량 시스템 접근을 인증과 접근 제어로 통제하기를 권한다. 자동차 제조사에는 펌웨어를 고치는 능력을 인가되고 알맞게 인증된 당사자로 제한하는 최신 기법을 쓰기를 권한다.[@nhtsa-cybersecurity-best-practices-2022]

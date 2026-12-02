@@ -26,7 +26,7 @@ MCU 밖의 watchdog은 [[system-basis-chip|SBC]]나 안전 전원 칩에 들기�
 
 **Timeout watchdog**은 watchdog 주기 안 아무 때나 트리거를 받는 watchdog이다.[@nxp-uja1169-2016][@infineon-tle9471-3es-2022]
 
-**Window watchdog**은 정한 하한과 상한 사이에 트리거를 받아야 하는 watchdog이다.[@autosar-cp-sws-watchdogdriver-2025][@ti-tps3430-q1-2021] Window watchdog은 트리거가 너무 늦을 때뿐 아니라 너무 이를 때도 [[fault-error-failure|fault]]로 본다.[@infineon-tlf35584-2017][@nxp-uja1169-2016]
+**Window watchdog**은 정한 하한과 상한 사이에 트리거를 받아야 하는 watchdog이다.[@autosar-cp-sws-watchdogdriver-2026][@ti-tps3430-q1-2021] Window watchdog은 트리거가 너무 늦을 때뿐 아니라 너무 이를 때도 [[fault-error-failure|fault]]로 본다.[@infineon-tlf35584-2017][@nxp-uja1169-2016]
 
 TPS3430-Q1은 TI의 차량용 window watchdog 타이머로, watchdog 입력이 window 밖이면 watchdog 출력으로 fault를 알린다.[@ti-tps3430-q1-2021]
 
@@ -50,9 +50,9 @@ Watchdog이 MCU의 잘못된 동작을 검출하면, MCU를 리셋하는 데 더
 
 ## Watchdog Driver 모드
 
-[[autosar|AUTOSAR]] R25-11의 Watchdog Driver 명세는 **Off-Mode**를 watchdog 하드웨어를 끈 상태로 정의한다. Off-Mode는 [[electronic-control-unit|ECU]] 전체를 끌 때 아직 도는 외부 watchdog이 ECU를 주기적으로 리셋하지 않게 하는 데 필요할 수 있지만, 안전 관련 시스템에서는 허용되지 않을 수 있다. 그때는 이 모드로 바뀌지 않도록 Watchdog Driver를 설정해야 한다.[@autosar-cp-sws-watchdogdriver-2025]
+[[autosar|AUTOSAR]] R26-11의 Watchdog Driver 명세는 **Off-Mode**를 watchdog 하드웨어를 끈 상태로 정의한다. Off-Mode는 [[electronic-control-unit|ECU]] 전체를 끌 때 아직 도는 외부 watchdog이 ECU를 주기적으로 리셋하지 않게 하는 데 필요할 수 있지만, 안전 관련 시스템에서는 허용되지 않을 수 있다. 그때는 이 모드로 바뀌지 않도록 Watchdog Driver를 설정해야 한다.[@autosar-cp-sws-watchdogdriver-2026]
 
-이 명세는 Slow-Mode의 예로 트리거 시점에 제약이 없는 toggle mode를, Fast-Mode의 예로 timeout 주기 안의 최소·최대 경계 사이에서 트리거해야 하는 window mode를 든다. Watchdog Driver는 [[safety-mechanism#오류 검출 기법|Watchdog Manager]] 같은 상위 개체가 준 트리거 조건이 유효한 동안 watchdog 하드웨어를 트리거하고, 드라이버의 트리거 계수기가 0에 이르면 트리거하지 않아 watchdog이 만료된다.[@autosar-cp-sws-watchdogdriver-2025]
+이 명세는 Slow-Mode의 예로 트리거 시점에 제약이 없는 toggle mode를, Fast-Mode의 예로 timeout 주기 안의 최소·최대 경계 사이에서 트리거해야 하는 window mode를 든다. Watchdog Driver는 [[safety-mechanism#오류 검출 기법|Watchdog Manager]] 같은 상위 개체가 준 트리거 조건이 유효한 동안 watchdog 하드웨어를 트리거하고, 드라이버의 트리거 계수기가 0에 이르면 트리거하지 않아 watchdog이 만료된다.[@autosar-cp-sws-watchdogdriver-2026]
 
 ![[diagrams/watchdog-window-toggle-mode.svg]]
 
