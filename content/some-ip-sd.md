@@ -19,7 +19,7 @@ Flags의 최상위 비트는 Reboot 플래그, 그다음 비트는 Unicast 플�
 
 ## 엔트리
 
-엔트리는 16바이트다. FindService와 OfferService는 서비스 엔트리, SubscribeEventgroup과 SubscribeEventgroupAck는 이벤트 그룹 엔트리다. FindService는 서비스 인스턴스를 찾고, OfferService는 인스턴스를 제공한다고 알린다. SubscribeEventgroup은 이벤트 그룹을 구독하고, SubscribeEventgroupAck는 구독을 받아들인다. TTL(Time To Live)은 엔트리가 유효한 시간을 초로 나타내는 24비트 필드다.[@autosar-fo-tr-glossary-2026] TTL을 0으로 두면 OfferService는 제공을 멈추는 StopOfferService, SubscribeEventgroup은 구독을 멈추는 StopSubscribeEventgroup, SubscribeEventgroupAck는 구독을 거절하는 SubscribeEventgroupNack이 된다.[@autosar-fo-prs-someipservicediscoveryprotocol-2026]
+엔트리는 16바이트다. FindService와 OfferService는 서비스 엔트리, SubscribeEventgroup과 SubscribeEventgroupAck는 이벤트 그룹 엔트리다. FindService는 서비스 인스턴스를 찾고, OfferService는 인스턴스를 제공한다고 알린다. SubscribeEventgroup은 이벤트 그룹을 구독하고, SubscribeEventgroupAck는 구독을 받아들인다. TTL(Time To Live)은 엔트리가 유효한 시간을 초로 나타내는 24비트 필드다. TTL을 0으로 두면 OfferService는 제공을 멈추는 StopOfferService, SubscribeEventgroup은 구독을 멈추는 StopSubscribeEventgroup, SubscribeEventgroupAck는 구독을 거절하는 SubscribeEventgroupNack이 된다.[@autosar-fo-prs-someipservicediscoveryprotocol-2026][@autosar-fo-tr-glossary-2026]
 
 | 엔트리                 | Type   | TTL이 0이면             |
 | ---------------------- | ------ | ----------------------- |

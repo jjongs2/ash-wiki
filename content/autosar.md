@@ -90,7 +90,7 @@ Standardization Template은 문서 종류를 열 가지로 정한다. 그 가운
 
 ## 규격 항목 ID와 API 명세
 
-AUTOSAR R26-11의 Standardization Template은 규격 항목(specification item)의 ID를 표준 약어, 문서 종류 약어, 문서 이름 약어, 특수화, 번호를 밑줄로 이은 꼴로 정하고, 번호는 00000부터 99999까지의 고유 번호로 둔다. 표준 약어는 R26-11부터 새로 만든 문서에는 필수이고 그 밖의 문서에서는 생략할 수 있으며, 특수화는 생략할 수 있다.[@autosar-fo-tr-releaseoverview-2026] ID는 [SWS_Port_00140]처럼 대괄호 안에 쓴다.[@autosar-fo-tps-standardizationtemplate-2026] BSW(Basic Software) 모듈의 규격 항목은 BSW 요구사항으로 추적되고, BSW 모듈 구현은 해당 규격 항목까지의 [[traceability|추적성]]을 보장해야 한다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-bswgeneral-2026]
+AUTOSAR R26-11의 Standardization Template은 규격 항목(specification item)의 ID를 표준 약어, 문서 종류 약어, 문서 이름 약어, 특수화, 번호를 밑줄로 이은 꼴로 정하고, 번호는 00000부터 99999까지의 고유 번호로 둔다. 표준 약어는 R25-11 뒤에 새로 만든 문서에는 필수이고 그 밖의 문서에서는 생략할 수 있으며, 특수화는 생략할 수 있다. ID는 [SWS_Port_00140]처럼 대괄호 안에 쓴다.[@autosar-fo-tps-standardizationtemplate-2026] BSW(Basic Software) 모듈의 규격 항목은 BSW 요구사항으로 추적되고, BSW 모듈 구현은 해당 규격 항목까지의 [[traceability|추적성]]을 보장해야 한다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-bswgeneral-2026]
 
 ![[diagrams/autosar-specification-item-id.svg]]
 

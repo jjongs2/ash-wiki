@@ -23,7 +23,7 @@ Language Binding은 서비스의 Method, Event, Field를 대상 프로그래밍 
 
 Network Binding은 설정한 서비스의 실제 데이터를 어떻게 직렬화해 특정 네트워크에 묶을지 정한다. 생성한 서비스별 레시피를 해석하거나 직렬화 코드를 직접 생성하는 방식으로 구현할 수 있다. Communication Management가 지원하는 Network Binding은 SOME/IP, DDS(Data Distribution Service), IPC(Inter-Process Communication, 그 밖의 사용자 정의 바인딩 포함), 시그널 기반 Network Binding이다. 로컬 Service Registry도 Network Binding의 일부다. Language Binding과 Network Binding 사이의 인터페이스는 Communication Management 안의 비공개 인터페이스로 보아, 이를 정하는 규범 명세는 범위 밖이다.[@autosar-ap-exp-platformdesign-2026]
 
-[[signal-based-communication|시그널 기반 통신]]을 쓰는 [[autosar-classic-platform|Classic Platform]]의 [[autosar-software-component|소프트웨어 컴포넌트]]와 정보를 주고받으려면 시그널 기반 통신과 서비스 지향 통신을 변환해야 한다. Communication Management는 시그널 기반 정보를 Adaptive Platform의 [[autosar-adaptive-platform#Machine과 프로세스|Machine]]에 내놓는 시그널 기반 Network Binding(Signal2Service)으로 SOME/IP 바인딩, 정적 바인딩, [[ieee-1722|IEEE 1722]] 바인딩의 세 가지를 둔다.[@autosar-ap-sws-communicationmanagement-2026] 이 변환은 [[service-oriented-communication#시그널 기반 통신과의 차이|서비스 지향 통신]]에서 다룬다.
+[[signal-based-communication|시그널 기반 통신]]을 쓰는 [[autosar-classic-platform|Classic Platform]]의 [[autosar-software-component|소프트웨어 컴포넌트]]와 정보를 주고받으려면 시그널 기반 통신과 서비스 지향 통신을 변환해야 한다. Communication Management는 시그널 기반 정보를 Adaptive Platform의 [[autosar-adaptive-platform#Machine과 프로세스|Machine]]에 내놓는 방법으로 SOME/IP를 쓰는 것, 정적인 것, [[ieee-1722|IEEE 1722]]를 쓰는 것의 세 가지 시그널 기반 Network Binding(Signal2Service)을 둔다.[@autosar-ap-sws-communicationmanagement-2026] 이 변환은 [[service-oriented-communication#시그널 기반 통신과의 차이|서비스 지향 통신]]에서 다룬다.
 
 ## Proxy와 Skeleton
 

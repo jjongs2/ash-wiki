@@ -77,7 +77,7 @@ IP 기반 프로토콜을 쓰는 Raw Data Stream은 TCP나 UDP를 쓰는 [[inter
 
 AUTOSAR Adaptive Platform R25-11은 하드웨어 시험 패턴의 등록과 실행, 시험 결과의 수집과 보고를 맡아 하드웨어 시험에 표준 인터페이스를 주는 Hardware Test Manager를 새 구성 요소로 들였다.[@autosar-ap-tr-releaseoverview-2025]
 
-AUTOSAR Adaptive Platform R25-11은 AUTOSAR 코드 기반의 최소 C++ 버전을 C++17로 올렸고[@autosar-ap-tr-releaseoverview-2025], R26-11에서도 최소 버전은 C++17이다. MISRA C++:2023에 공식적으로 맞추려는 것과, QNX v8처럼 C++14 지원을 그만두는 운영체제 공급사가 있다는 것이 최소 버전을 C++17로 둔 까닭이다.[@autosar-ap-tr-releaseoverview-2026]
+AUTOSAR Adaptive Platform R25-11은 AUTOSAR 코드 기반의 최소 C++ 버전을 C++17로 올렸고[@autosar-ap-tr-releaseoverview-2025], R26-11도 최소 버전을 C++17로 둔다. MISRA C++:2023에 공식적으로 맞추려는 것과, QNX v8처럼 C++14 지원을 그만두는 운영체제 공급사가 있다는 것이 최소 버전을 C++17로 둔 까닭이다.[@autosar-ap-tr-releaseoverview-2026]
 
 ### 대상 ECU
 

@@ -30,7 +30,7 @@ AUTOSAR의 DoIP 모듈에서 DoIP 메시지는 8바이트 일반 헤더로 시�
 
 ![[diagrams/doip-generic-header.svg]]
 
-AUTOSAR의 DoIP 모듈은 프로토콜 정보가 틀린 헤더를 받으면 Payload Type `0x0000`(Generic DoIP header)인 부정 확인 메시지에 NACK 코드 `0x00`을 실어 보내고 소켓을 닫는다. 설정에 따라 프로토콜 버전 `0x02`나 `0x03`을 받는데, `DoIP_ISO13400_2_2012`를 켜면 ISO 13400-2:2012를 따르는 테스터와 `0x02`로, `DoIP_ISO13400_2_2019`를 켜면 ISO 13400-2:2019를 따르는 테스터와 `0x03`으로 통신한다. 차량 식별 요청에서는 프로토콜 버전 `0xFF`(반전 값 `0x00`)를 기본값으로 받는다.[@autosar-cp-sws-diagnosticoverip-2026] ISO 13400-2:2025는 이 판의 DoIP 프로토콜 버전을 4로 정한다.[@iso-13400-2-obp-2025]
+AUTOSAR의 DoIP 모듈은 프로토콜 정보가 틀린 헤더를 받으면 Payload Type `0x0000`(Generic DoIP header)인 부정 확인 메시지에 코드 `0x00`을 실어 보내고 소켓을 닫는다. 설정에 따라 프로토콜 버전 `0x02`나 `0x03`을 받는데, `DoIP_ISO13400_2_2012`를 켜면 ISO 13400-2:2012를 따르는 테스터와 `0x02`로, `DoIP_ISO13400_2_2019`를 켜면 ISO 13400-2:2019를 따르는 테스터와 `0x03`으로 통신한다. 차량 식별 요청에서는 프로토콜 버전 `0xFF`(반전 값 `0x00`)를 기본값으로 받는다.[@autosar-cp-sws-diagnosticoverip-2026] ISO 13400-2:2025는 이 판의 DoIP 프로토콜 버전을 4로 정한다.[@iso-13400-2-obp-2025]
 
 ## 포트
 
