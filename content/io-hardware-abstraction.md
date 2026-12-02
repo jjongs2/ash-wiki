@@ -7,7 +7,7 @@ aliases:
 verified: 2026-12-02
 ---
 
-**I/O Hardware Abstraction**(IoHwAb)은 [[autosar-classic-platform|AUTOSAR Classic Platform]]에서 [[ecu-abstraction-layer|ECU Abstraction Layer]]에 속하는 모듈 그룹이다. IoHwAb는 주변 I/O 장치가 칩 안에 있는지 보드 위에 있는지와, 마이크로컨트롤러 핀 연결이나 신호 레벨 반전 같은 ECU 하드웨어 배치를 위 소프트웨어 계층에서 가린다. 센서와 액추에이터 자체를 가리지는 않는다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-iohardwareabstraction-2026] IoHwAb는 모듈 하나로 보지 않으며, 여러 모듈로 구현될 수 있다.[@autosar-cp-sws-iohardwareabstraction-2026]
+**I/O Hardware Abstraction**(IoHwAb)은 [[autosar-classic-platform|AUTOSAR Classic Platform]]에서 [[ecu-abstraction-layer|ECU Abstraction Layer]]에 속하는 모듈 그룹이다. IoHwAb는 주변 I/O 장치가 칩 안에 있는지 보드 위에 있는지와, 마이크로컨트롤러 핀 연결이나 신호 레벨 반전 같은 ECU 하드웨어 배치를 위 소프트웨어 계층에서 가린다. 센서와 액추에이터 자체를 가리지는 않는다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026] IoHwAb는 모듈 하나로 보지 않으며, 여러 모듈로 구현될 수 있다.[@autosar-cp-sws-iohardwareabstraction-2026]
 
 ## 신호 경로의 추상화
 
@@ -31,9 +31,9 @@ IoHwAb 규격은 IoHwAb를 모듈 하나로든 모듈 그룹으로든 표준화�
 
 ## 드라이버와 notification
 
-IoHwAb는 MCAL의 [[autosar-port-driver|Port]], [[autosar-dio-driver|DIO]], [[autosar-adc-driver|ADC]], [[autosar-pwm-driver|PWM]], [[autosar-icu-driver|ICU]], [[autosar-ocu-driver|OCU]], GPT(General Purpose Timer) 드라이버의 API를 부르고, 보드 위 장치를 다룰 때는 SPI(Serial Peripheral Interface) 같은 통신 드라이버에도 접근한다. 외부 ADC와, SPI로 연결된 외부 I/O 장치의 드라이버도 IoHwAb에 든다. IoHwAb가 반드시 써야 하는 인터페이스는 없고, 어느 인터페이스를 쓸지는 SW-C가 정의한 채널에 기대하는 기능에 달렸다.[@autosar-cp-sws-iohardwareabstraction-2026][@autosar-cp-tps-ecuconfiguration-2026]
+IoHwAb는 MCAL의 [[autosar-port-driver|Port]], [[autosar-dio-driver|DIO]], [[autosar-adc-driver|ADC]], [[autosar-pwm-driver|PWM]], [[autosar-icu-driver|ICU]], [[autosar-ocu-driver|OCU]], GPT(General Purpose Timer) 드라이버의 API를 부르고, 보드 위 장치를 다룰 때는 SPI(Serial Peripheral Interface) 같은 통신 드라이버에도 접근한다.[@autosar-cp-tps-ecuconfiguration-2026] 외부 ADC와, SPI로 연결된 외부 I/O 장치의 드라이버도 IoHwAb에 든다. IoHwAb가 반드시 써야 하는 인터페이스는 없고, 어느 인터페이스를 쓸지는 SW-C가 정의한 채널에 기대하는 기능에 달렸다.[@autosar-cp-sws-iohardwareabstraction-2026]
 
-notification은 MCAL 드라이버가 내고 IoHwAb 안에서 처리된다. IoHwAb는 ADC, ICU, OCU, PWM, GPT 드라이버에게서 notification을 받으며, 신호마다 notification을 쓰려면 시스템 설계자가 드라이버 설정에서 켜야 한다. Port와 DIO 드라이버에게서는 notification을 받지 않는다.[@autosar-cp-sws-iohardwareabstraction-2026] Port 드라이버는 callback notification을 내지 않는다.[@autosar-cp-sws-portdriver-2026]
+notification은 MCAL 드라이버가 내고 IoHwAb 안에서 처리된다. IoHwAb는 ADC, ICU, OCU, PWM, GPT 드라이버에게서 notification을 받으며, 신호마다 notification을 쓰려면 시스템 설계자가 드라이버 설정에서 켜야 한다. Port와 DIO 드라이버에게서는 notification을 받지 않는다.[@autosar-cp-sws-iohardwareabstraction-2026]
 
 ![[diagrams/iohwab-driver-calls-notifications.svg]]
 

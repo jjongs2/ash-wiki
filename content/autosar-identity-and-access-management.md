@@ -40,4 +40,4 @@ AUTOSAR R26-11 Identity and Access Management 설명서는 **intent**를 Adaptiv
 
 ## 명세 이력
 
-AUTOSAR Adaptive Platform R25-11은 Identity and Access Management의 요구사항 명세(RS IdentityAndAccessManagement)를 removed 상태로 두었고, R26-11이 펴낸 명세 가운데 이름에 Identity and Access Management가 든 것은 설명서(EXP IdentityAndAccessManagement)뿐이다.[@autosar-ap-tr-releaseoverview-2025][@autosar-ap-tr-releaseoverview-2026] Adaptive Platform의 개정 이력은 [[autosar-adaptive-platform#개정 이력|AUTOSAR Adaptive Platform]]에서 다룬다.
+AUTOSAR Adaptive Platform R25-11은 Identity and Access Management의 요구사항 명세(RS IdentityAndAccessManagement)를 뺐고, R26-11이 펴낸 문서 가운데 이름에 Identity and Access Management가 든 것은 설명서뿐이다.[@autosar-ap-tr-releaseoverview-2025][@autosar-ap-tr-releaseoverview-2026] Adaptive Platform의 개정 이력은 [[autosar-adaptive-platform#개정 이력|AUTOSAR Adaptive Platform]]에서 다룬다.

@@ -9,9 +9,9 @@ verified: 2026-09-30
 
 ## 층
 
-- **Communication Drivers**: [[microcontroller-abstraction-layer|MCAL]]에 속하며, ECU 안의 통신(SPI(Serial Peripheral Interface) 등)과 차량 통신([[can|CAN]] 등)의 드라이버를 담는다. SPI Handler Driver, [[lin|LIN]] Driver, CAN Driver, [[flexray|FlexRay]] Driver, [[ethernet|Ethernet]] Driver가 여기에 든다.
+- **Communication Drivers**: [[microcontroller-abstraction-layer|MCAL]]에 속하며, ECU 안의 통신(SPI(Serial Peripheral Interface) 등)과 차량 통신([[can|CAN]] 등)의 드라이버를 담는다.[@autosar-cp-sws-memorydriver-2026] SPI Handler Driver, [[lin|LIN]] Driver, CAN Driver, [[flexray|FlexRay]] Driver, [[ethernet|Ethernet]] Driver가 여기에 든다.
 - **Communication Hardware Abstraction**: [[ecu-abstraction-layer|ECU Abstraction Layer]]에 속하며, 통신 컨트롤러가 칩 안에 있든 보드 위에 있든 같은 방식으로 버스 채널에 접근하게 한다. 통신 시스템마다 따로 두며, 구현은 마이크로컨트롤러에서 독립적이고 ECU 하드웨어와 외부 장치에 의존한다. CAN Interface, CAN Transceiver Driver, Ethernet Interface 같은 모듈이 여기에 든다.
-- **Communication Services**: Services Layer에 속하며, 차량 네트워크에 한결같은 통신 인터페이스, 네트워크 관리 서비스, 진단 통신 인터페이스를 준다. 구현은 마이크로컨트롤러와 ECU 하드웨어에서 독립적이고 버스 종류에 일부 의존한다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-memorydriver-2026]
+- **Communication Services**: Services Layer에 속하며, 차량 네트워크에 한결같은 통신 인터페이스, 네트워크 관리 서비스, 진단 통신 인터페이스를 준다. 구현은 마이크로컨트롤러와 ECU 하드웨어에서 독립적이고 버스 종류에 일부 의존한다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026]
 
 AUTOSAR R26-11의 BSW 일반 명세는 위 목록 밖의 모듈도 두 층에 둔다. Communication Drivers에는 I2C(Inter-Integrated Circuit) Driver와 [[can-xl|CAN XL]] Driver가 들고, Communication Hardware Abstraction에는 L-SDU Router(LSduR), Ethernet Switch Driver(EthSwt), Ethernet Transceiver Driver(EthTrcv), LIN Transceiver Driver(LinTrcv), FlexRay Transceiver Driver(FrTrcv), CAN XL Transceiver Driver(CanXLTrcv)가 든다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-bswgeneral-2026]
 
@@ -19,7 +19,7 @@ AUTOSAR COM, Generic [[autosar-network-management|NM]] Interface, Dcm(Diagnostic
 
 ## PDU의 이름
 
-[[autosar|AUTOSAR]]는 데이터 단위 PDU(Protocol Data Unit)에 층마다 접두어를 붙여 이름을 짓는다. 위층이 넘긴 PDU를 아래층은 자기 SDU(Service Data Unit)로 받는다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026] AUTOSAR COM과 [[pdu-router|PduR]] 사이에서는 **I-PDU**(Interaction Layer PDU), 전송 프로토콜 모듈과 LSduR 사이에서는 **N-PDU**(Network Layer PDU), 버스 인터페이스와 드라이버 사이에서는 **L-PDU**(Data Link Layer PDU)라 부르고, LSduR와 버스 인터페이스 사이에서는 L-SDU(Link Layer Service Data Unit)라 부른다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-com-2026][@autosar-cp-sws-lsdurouter-2026] PduR는 AUTOSAR COM의 I-PDU를 LSduR 같은 통신 인터페이스 모듈이나 전송 프로토콜 모듈로 보낸다.[@autosar-cp-sws-pdurouter-2026] PduR와 전송 프로토콜 모듈은 버스 인터페이스와 바로 잇지 않고, 그 사이에 놓인 LSduR를 거친다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-lsdurouter-2026] LIN Interface 안의 LinTp(LIN Transport Protocol) 부분이 따르는 예외는 [[pdu-router#상위 모듈과 하위 모듈|PduR의 상위·하위 모듈]]에서 다룬다.
+[[autosar|AUTOSAR]]는 데이터 단위 PDU(Protocol Data Unit)에 층마다 접두어를 붙여 이름을 짓는다. 위층이 넘긴 PDU를 아래층은 자기 SDU(Service Data Unit)로 받는다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026] AUTOSAR COM과 [[pdu-router|PduR]] 사이에서는 **I-PDU**(Interaction Layer PDU), 전송 프로토콜 모듈과 LSduR 사이에서는 **N-PDU**(Network Layer PDU), 버스 인터페이스와 드라이버 사이에서는 **L-PDU**(Data Link Layer PDU)라 부르고, LSduR와 버스 인터페이스 사이에서는 **L-SDU**(Link Layer Service Data Unit)라 부른다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-com-2026][@autosar-cp-sws-lsdurouter-2026] PduR는 AUTOSAR COM의 I-PDU를 LSduR 같은 통신 인터페이스 모듈이나 전송 프로토콜 모듈로 보낸다.[@autosar-cp-sws-pdurouter-2026] PduR와 전송 프로토콜 모듈은 버스 인터페이스와 바로 잇지 않고, 그 사이에 놓인 LSduR를 거친다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-lsdurouter-2026] LIN Interface 안의 LinTp(LIN Transport Protocol) 부분이 따르는 예외는 [[pdu-router#상위 모듈과 하위 모듈|PduR의 상위·하위 모듈]]에서 다룬다.
 
 이 이름은 [[osi-model|OSI 참조 모델]]의 층과 대응한다. AUTOSAR COM, Dcm, PduR, IPDU Multiplexer는 6층(표현 계층, AUTOSAR에서는 상호작용 계층)에, 전송 프로토콜 모듈은 3층(네트워크 계층)에, 버스 인터페이스와 드라이버는 2층(데이터 링크 계층)에 둔다. LSduR는 이 대응에 들지 않는다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026]
 
@@ -84,7 +84,7 @@ Bus Mirroring 모듈은 대체로 목적지 버스보다 프레임이 크거나 
 
 ## 그 밖의 모듈
 
-Communication Services에는 [[autosar-log-and-trace|Dlt]], XCP(Universal Measurement and Calibration Protocol), [[autosar-transformer|transformer]](SOME/IP, COM 기반, [[autosar-e2e-protection|E2E]]), IPDU Multiplexer, [[secure-onboard-communication|Secure Onboard Communication]], J1939Tp(SAE J1939 Transport Layer)[@autosar-cp-sws-bswgeneral-2026]도 든다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-xcp-2026] AUTOSAR Classic Platform R25-11은 LdCom(Large Data COM)의 기능을 AUTOSAR COM의 Large Data Path로 합쳤다.[@autosar-cp-sws-com-2026] [[uds|UDS]] 진단 서비스는 Dcm이 맡는다.[@autosar-cp-sws-diagnosticcommunicationmanager-2026] [[diagnostic-event-manager|Dem]]은 통신 서비스가 아니라 System Services에 든다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026]
+Communication Services에는 [[autosar-log-and-trace|Dlt]], XCP(Universal Measurement and Calibration Protocol), [[autosar-transformer|transformer]](SOME/IP, COM 기반, [[autosar-e2e-protection|E2E]]), IPDU Multiplexer, [[secure-onboard-communication|Secure Onboard Communication]], J1939Tp(SAE J1939 Transport Layer)도 든다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-bswgeneral-2026][@autosar-cp-sws-xcp-2026] AUTOSAR Classic Platform R25-11은 LdCom(Large Data COM)의 기능을 AUTOSAR COM의 Large Data Path로 합쳤다.[@autosar-cp-sws-com-2026] [[uds|UDS]] 진단 서비스는 Dcm이 맡는다.[@autosar-cp-sws-diagnosticcommunicationmanager-2026] [[diagnostic-event-manager|Dem]]은 통신 서비스가 아니라 System Services에 든다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026]
 
 AUTOSAR Classic Platform R25-11은 양산 차량의 여러 ECU에서 데이터를 모으도록 설계한 VDP(Vehicle Data Protocol)를 들였다. VdpCmR(VDP Communication Module Remote) 명세도 이 릴리스에 새로 나왔다.[@autosar-cp-tr-releaseoverview-2025] VDP는 원격 ECU의 데이터 샘플링과 송신을 체계적으로 떼어 놓는다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026] VdpCmR은 VDP의 원격 ECU 쪽, 곧 데이터를 샘플링해 데이터 메시지로 보내는 ECU 쪽을 구현한다. 데이터 클래스 어댑터가 `VdpCmR_AddSample`로 샘플을 넘기면 VdpCmR은 이를 데이터 메시지 버퍼에 담고, [[autosar-time-synchronization#StbM|StbM]]에서 현재 타임스탬프를 받아 붙인다.[@autosar-cp-sws-vdpcmremote-2026]
 
@@ -94,6 +94,6 @@ XCP 모듈은 ASAM이 정한 XCP를 구현한다. XCP는 마스터(도구)와 �
 
 IEEE1722Tp(IEEE1722 Transport Layer)는 [[ethernet-switch#리피터, 브리지, 라우터와의 차이|브리지]]로 이은 LAN에서 시간에 민감한 응용이 [[ieee-1722|IEEE 1722]] 전송 프로토콜을 쓰게 하는 Classic Platform 모듈이다. 응용은 [[ieee-1722|AVTP]] 스트림으로 데이터를 주고받는다. 이 모듈은 IEEE 1722가 정한 AVTP subtype 가운데 일부를 지원해, 오디오·비디오 스트리밍, media clock 배포, CAN과 LIN 프레임 같은 버스 프레임의 캡슐화를 다룬다.[@autosar-cp-sws-ieee1722transportlayer-2026]
 
-AUTOSAR Classic Platform R25-11은 [[v2x|V2X]] 관련 명세(V2XBasicTransport, V2XFacilities, V2XGeoNetworking, V2XManagement, V2XDataManager, 중국 V2X 명세들)와 [[c-v2x|Cellular V2X]] Driver 명세를 obsolete로 돌렸다.[@autosar-cp-tr-releaseoverview-2025] R26-11은 이 명세들을 FrArTp(FlexRay AUTOSAR Transport Layer) 명세와 함께 뺐다.[@autosar-cp-tr-releaseoverview-2026]
+AUTOSAR Classic Platform R25-11은 [[v2x|V2X]] 관련 명세(V2XBasicTransport, V2XFacilities, V2XGeoNetworking, V2XManagement, V2XDataManager, 중국 V2X 명세들)와 [[c-v2x|Cellular V2X]] Driver 명세를 obsolete로 돌렸다.[@autosar-cp-tr-releaseoverview-2025] R26-11은 이 명세들을 FrArTp(FlexRay AUTOSAR Transport Layer) 명세와 함께 표준에서 뺐다.[@autosar-cp-tr-releaseoverview-2026]
 
 J1939 모듈(J1939Tp, J1939Nm, J1939Rm, J1939Dcm, J1939Fscp)은 [[j1939#AUTOSAR의 J1939 지원|J1939]]에서 다룬다.[@autosar-cp-sws-bswgeneral-2026]

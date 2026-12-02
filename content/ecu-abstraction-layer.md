@@ -21,11 +21,11 @@ ECU Abstraction Layer는 Onboard Device Abstraction, [[autosar-memory-stack|Memo
 | Communication Hardware Abstraction | 통신 컨트롤러가 어디에 있고 ECU 하드웨어가 어떻게 짜였는지를 가린다.                                                                                          |
 | I/O Hardware Abstraction           | I/O 장치가 어디 있는지와 ECU 하드웨어가 어떻게 짜였는지를 가린다.                                                                                             |
 
-마이크로컨트롤러 안에 있는 암호 장치의 예로 [[hardware-security-module#차량용 MCU의 HSM|SHE와 HSM]]이 있다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026]
+마이크로컨트롤러 안에 있는 암호 장치의 예로 [[hardware-security-module#차량용 MCU의 HSM|SHE]]와 [[hardware-security-module|HSM]]이 있다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026]
 
 ## External driver
 
-마이크로컨트롤러 바깥, ECU 보드에 달린 장치를 **external device**라 한다. 외부 EEPROM, 외부 watchdog, 외부 플래시가 그 예다. external device의 드라이버인 **external driver**는 ECU Abstraction Layer에 놓이고, MCAL의 드라이버를 거쳐 장치에 접근한다. 예를 들어 SPI(Serial Peripheral Interface)로 연결된 외부 EEPROM의 드라이버는 MCAL의 Communication Drivers에 드는 SPI Handler Driver를 거쳐 EEPROM에 닿는다. SPI Handler Driver는 여러 클라이언트가 SPI 버스 하나나 여럿에 함께 접근하게 하는 드라이버로, [[autosar-layered-architecture#모듈 유형|handler]] 기능을 드라이버에 합친 모듈이다. external driver가 이렇게 MCAL의 드라이버를 거쳐 접근하므로, transceiver와 watchdog처럼 [[system-basis-chip|SBC]] 안에 들어간 부품도 [[autosar|AUTOSAR]]로 다룰 수 있다. 예외로, 메모리 맵 방식 외부 장치(외부 플래시 등)의 external driver는 마이크로컨트롤러에 직접 접근할 수 있고 마이크로컨트롤러에 의존하므로 MCAL에 놓인다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-memorydriver-2026]
+마이크로컨트롤러 바깥, ECU 보드에 달린 장치를 **external device**라 한다. 외부 EEPROM, 외부 watchdog, 외부 플래시가 그 예다. external device의 드라이버인 **external driver**는 ECU Abstraction Layer에 놓이고, MCAL의 드라이버를 거쳐 장치에 접근한다. 예를 들어 SPI(Serial Peripheral Interface)로 연결된 외부 EEPROM의 드라이버는 MCAL의 Communication Drivers에 드는 SPI Handler Driver를 거쳐 EEPROM에 닿는다.[@autosar-cp-sws-memorydriver-2026] SPI Handler Driver는 여러 클라이언트가 SPI 버스 하나나 여럿에 함께 접근하게 하는 드라이버로, [[autosar-layered-architecture#모듈 유형|handler]] 기능을 드라이버에 합친 모듈이다. external driver가 이렇게 MCAL의 드라이버를 거쳐 접근하므로, transceiver와 watchdog처럼 [[system-basis-chip|SBC]] 안에 들어간 부품도 [[autosar|AUTOSAR]]로 다룰 수 있다. 예외로, 메모리 맵 방식 외부 장치(외부 플래시 등)의 external driver는 마이크로컨트롤러에 직접 접근할 수 있고 마이크로컨트롤러에 의존하므로 MCAL에 놓인다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026]
 
 ![[diagrams/autosar-internal-external-driver-placement.svg]]
 

@@ -9,7 +9,7 @@ verified: 2026-12-02
 
 ## 핀 설정
 
-마이크로컨트롤러의 포트와 핀은 범용 I/O, ADC(Analogue Digital Converter), SPI(Serial Peripheral Interface), PWM(Pulse Width Modulation), [[can|CAN]], [[lin|LIN]] 같은 여러 기능에 쓰일 수 있다. Port Driver는 포트와 핀마다 기능을 정하게 하고, 핀 하나에 port pin mode를 여럿 설정할 수 있게 한다. port pin의 설정과 mode는 마이크로컨트롤러와 [[electronic-control-unit|ECU]]에 따라 다르며, 설정을 포트 전체로 하는지 핀 하나로 하는지도 마이크로컨트롤러에 달렸다.[@autosar-cp-sws-portdriver-2026][@autosar-cp-sws-adcdriver-2026][@autosar-cp-sws-memorydriver-2026][@autosar-cp-sws-pwmdriver-2026]
+마이크로컨트롤러의 포트와 핀은 범용 I/O, ADC(Analogue Digital Converter), SPI(Serial Peripheral Interface), PWM(Pulse Width Modulation), [[can|CAN]], [[lin|LIN]] 같은 여러 기능에 쓰일 수 있다.[@autosar-cp-sws-adcdriver-2026][@autosar-cp-sws-memorydriver-2026][@autosar-cp-sws-pwmdriver-2026] Port Driver는 포트와 핀마다 기능을 정하게 하고, 핀 하나에 port pin mode를 여럿 설정할 수 있게 한다. port pin의 설정과 mode는 마이크로컨트롤러와 [[electronic-control-unit|ECU]]에 따라 다르며, 설정을 포트 전체로 하는지 핀 하나로 하는지도 마이크로컨트롤러에 달렸다.[@autosar-cp-sws-portdriver-2026]
 
 Port Driver 규격은 핀마다 아래 항목을 설정하게 한다.[@autosar-cp-sws-portdriver-2026]
 

@@ -7,7 +7,7 @@ aliases:
 verified: 2026-12-02
 ---
 
-AUTOSAR R26-11의 EcuM 명세는 **ECU State Manager**(EcuM)를 ECU 상태의 공통 측면을 관리하는 BSW(Basic Software) 모듈로 정의한다. EcuM은 [[autosar-os|AUTOSAR OS]], [[basic-software-scheduler|SchM]], [[basic-software-mode-manager|BswM]]과 일부 BSW 드라이버 모듈을 초기화하고 해제하며, 요청을 받으면 ECU를 SLEEP과 SHUTDOWN에 맞게 설정하고, ECU의 모든 wakeup 이벤트를 관리한다. wakeup이 진짜인지 잘못 일어난 것인지는 EcuM이 주는 wakeup validation 프로토콜로 가린다.[@autosar-cp-sws-ecustatemanager-2026]
+AUTOSAR R26-11의 EcuM 명세는 **ECU State Manager**(EcuM)를 [[electronic-control-unit|ECU]] 상태의 공통 측면을 관리하는 BSW(Basic Software) 모듈로 정의한다. EcuM은 [[autosar-os|AUTOSAR OS]], [[basic-software-scheduler|SchM]], [[basic-software-mode-manager|BswM]]과 일부 BSW 드라이버 모듈을 초기화하고 해제하며, 요청을 받으면 ECU를 SLEEP과 SHUTDOWN에 맞게 설정하고, ECU의 모든 wakeup 이벤트를 관리한다. wakeup이 진짜인지 잘못 일어난 것인지는 EcuM이 주는 wakeup validation 프로토콜로 가린다.[@autosar-cp-sws-ecustatemanager-2026]
 
 ## BswM과의 분담
 

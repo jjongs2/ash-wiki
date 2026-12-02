@@ -17,7 +17,7 @@ verified: 2026-12-02
 
 **component type**(SwComponentType)은 SW-C의 포트를 정의하고, 원자 SW-C의 type은 여기에 internal behavior를 더 가질 수 있다. **component prototype**(SwComponentPrototype)은 composition 안에서 어떤 component type을 특정 역할로 쓴 것이다. 같은 component type으로 prototype을 몇 개든 만들 수 있고, prototype마다 그 type을 다른 역할로 쓴다. 예를 들어 DoorControl type을 LeftDoorControl과 RightDoorControl 두 prototype으로 쓸 수 있다.[@autosar-cp-tps-softwarecomponenttemplate-2026]
 
-한 SW-C 기술에서 인스턴스를 여럿 만드는 것을 **multiple instantiation**이라 한다.[@autosar-cp-sws-rte-2026] 원자 SW-C를 한 ECU에서 여러 번 인스턴스화할 수 있는지는 SwcInternalBehavior의 supportsMultipleInstantiation 속성이 나타낸다.[@autosar-cp-tps-softwarecomponenttemplate-2026] 같은 component type의 인스턴스는 보통 내부 상태를 따로 가지며, 코드가 그렇게 짜여 있으면 코드를 함께 쓸 수도 있다.[@autosar-cp-tr-vfb-2026]
+한 SW-C 기술에서 인스턴스를 여럿 만드는 것을 **multiple instantiation**이라 한다.[@autosar-cp-sws-rte-2026] 원자 SW-C를 한 ECU에서 여러 번 인스턴스화할 수 있는지는 SwcInternalBehavior의 supportsMultipleInstantiation 속성이 나타낸다.[@autosar-cp-tps-softwarecomponenttemplate-2026] 같은 component type의 인스턴스는 보통 내부 상태를 따로 가지며, 코드가 함께 쓰기에 알맞게 짜여 있으면 코드를 함께 쓸 수도 있다.[@autosar-cp-tr-vfb-2026]
 
 multiple instantiation이 필요한데 supportsMultipleInstantiation이 거짓이면 RTE 생성기는 그 구성을 거부한다. RTE는 multiple instantiation을 코드를 함께 쓰는 방식으로만 지원한다.[@autosar-cp-sws-rte-2026]
 

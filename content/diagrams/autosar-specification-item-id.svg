@@ -16,8 +16,7 @@
     <rect x="574" y="20" width="110" height="44" rx="2" />
   </g>
   <g text-anchor="middle" fill="var(--text, #727981)">
-    <text x="125" y="39">표준 약어</text>
-    <text x="125" y="55" font-size="12">새 문서는 필수</text>
+    <text x="125" y="46.5">표준 약어</text>
     <text x="251" y="46.5">문서 종류 약어</text>
     <text x="377" y="46.5">문서 이름 약어</text>
     <text x="503" y="39">특수화</text>

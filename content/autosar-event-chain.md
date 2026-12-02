@@ -17,7 +17,7 @@ timing description과 타이밍 제약은 타이밍 뷰로 나뉜다. 뷰는 Vfb
 
 event chain은 계층으로 짤 수 있고, 안에 든 하위 event chain을 **segment**라 부른다. event chain을 합성할 때는 앞 event chain의 응답 이벤트가 뒤 event chain의 자극 이벤트가 되도록 잇는다. segment를 가진 event chain에는 상위 event chain의 자극에서 segment들을 지나 상위 event chain의 응답까지 이어지는 경로가 적어도 하나 있어야 한다.[@autosar-cp-tps-timingextensions-2026]
 
-하향식 분해에서는 event chain에 LatencyTimingConstraint로 시간 예산을 걸고, event chain을 segment로 나누면 예산도 나뉜다. segment $i$의 예산을 $B_i$, event chain 전체 예산을 $B$라 할 때, 분해한 예산이 $\sum_i B_i \le B$를 지키는지 검사하는 일은 대개 전용 타이밍 분석 도구가 맡고, 이 명세는 이 조건을 제약으로 두지 않는다. 상향식 합성에서 segment들을 합해 상위 event chain을 이룰 때는 $\sum_i B_i \le B$여야 한다. 이후 개발 단계에서 시스템 동작을 더 알게 되면, event chain과 그 시간 예산을 시스템의 구성 요소들에 나눠 segment로 만들 수 있다.[@autosar-cp-tps-timingextensions-2026]
+하향식 분해에서는 event chain에 LatencyTimingConstraint로 시간 예산을 걸고, event chain을 segment로 나누면 예산도 나뉜다. segment $i$의 예산을 $B_i$, event chain 전체 예산을 $B$라 할 때, 분해한 예산이 $\sum_i B_i \le B$를 지키는지는 이 명세가 제약으로 두지 않고, 대개 전용 타이밍 분석 도구가 검사한다. 상향식 합성에서 segment들을 합해 상위 event chain을 이룰 때는 $\sum_i B_i \le B$여야 한다. 이후 개발 단계에서 시스템 동작을 더 알게 되면, event chain과 그 시간 예산을 시스템의 구성 요소들에 나눠 segment로 만들 수 있다.[@autosar-cp-tps-timingextensions-2026]
 
 ![[diagrams/event-chain-segments-budget.svg]]
 

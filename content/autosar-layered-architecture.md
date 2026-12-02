@@ -41,7 +41,7 @@ Services Layer는 기능에 따라 System Services, [[autosar-memory-stack|Memor
 
 Microcontroller Drivers에는 GPT(General Purpose Timer) 드라이버와 MCU 드라이버가 든다.[@autosar-cp-sws-bswgeneral-2026]
 
-AUTOSAR R25-11은 Off-board Communication Services 갈래에 [[v2x|V2X]] 모듈 다섯과 중국 V2X 모듈 넷을 두었고, 이 아홉 모듈의 명세를 모두 obsolete로 돌렸다.[@autosar-cp-sws-bswgeneral-2025][@autosar-cp-tr-releaseoverview-2025] AUTOSAR R26-11은 이 명세들을 표준에서 뺐다.[@autosar-cp-tr-releaseoverview-2026]
+AUTOSAR R25-11은 Off-board Communication Services 갈래에 [[v2x|V2X]] 모듈 다섯과 중국 V2X 모듈 넷을 두었고[@autosar-cp-sws-bswgeneral-2025], 이 아홉 모듈의 명세를 모두 obsolete로 돌렸다.[@autosar-cp-tr-releaseoverview-2025] AUTOSAR R26-11은 이 명세들을 표준에서 뺐다.[@autosar-cp-tr-releaseoverview-2026]
 
 ## 모듈 유형
 
@@ -96,7 +96,7 @@ BSW 할당 지원은 AUTOSAR 4.0.3과 하위 호환되는 변경으로 한정돼
 
 ### 안전 관련 ECU
 
-안전 관련 ECU를 위한 방법은 둘이다. 하나는 BSW 모듈을 모두 요구되는 [[automotive-safety-integrity-level|ASIL]]로 개발하는 것이고, 다른 하나는 고른 모듈만 ASIL로 개발하고 ASIL 모듈과 비ASIL 모듈을 서로 다른 파티션에 나누는 것(BSW 분산)이다. 파티션은 OS-Application을 바탕으로 한다. 두 번째 방법의 예로, watchdog 스택(WdgM, WdgIf(Watchdog Interface), Wdg(Watchdog Driver))을 ASIL BSW 파티션에 따로 두고 나머지 BSW를 QM(Quality Management) BSW 파티션에 두면, ASIL SW-C와 비ASIL SW-C가 모두 RTE를 거쳐 WdgM에 접근할 수 있다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026]
+안전 관련 ECU를 위한 방법은 둘이다. 하나는 BSW 모듈을 모두 요구되는 [[automotive-safety-integrity-level|ASIL]]로 개발하는 것이고, 다른 하나는 고른 모듈만 ASIL로 개발하고 ASIL 모듈과 비ASIL 모듈을 서로 다른 파티션에 나누는 것(BSW 분산)이다. 파티션은 OS-Application을 바탕으로 한다. 두 번째 방법의 예로, watchdog 스택(WdgM, WdgIf(Watchdog Interface), Wdg(Watchdog Driver))을 ASIL BSW 파티션에 따로 두고 나머지 BSW를 QM(Quality Managed) BSW 파티션에 두면, ASIL SW-C와 비ASIL SW-C가 모두 RTE를 거쳐 WdgM에 접근할 수 있다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-exp-bswdistributionguide-2026]
 
 ![[diagrams/bsw-asil-qm-partitions.svg]]
 

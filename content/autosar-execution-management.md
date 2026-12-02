@@ -47,6 +47,6 @@ Execution Management는 응용의 프로세스를 하나 이상의 resource grou
 
 Execution Management는 Machine을 올바르게 설정하는 일만 맡는다. 그에 따른 제한은 대개 운영체제가 강제하거나, [[autosar-persistency|Persistency]] 서비스 같은 다른 응용이 강제한다.[@autosar-ap-sws-executionmanagement-2026] Execution Management가 보기에는 Persistency를 비롯한 functional cluster도 모두 응용이다.[@autosar-ap-exp-platformdesign-2026]
 
-## Trusted Platform
+## R26-11에서 빠진 Trusted Platform
 
 AUTOSAR Adaptive Platform R25-11의 Execution Management 명세는 Trusted Platform을 두어, Machine에 Trust Anchor가 있으면 Execution Management가 프로세스를 시작하기 전에 그 Executable과 관련된 공유 객체, [[autosar-manifest#Processed Manifest|Processed Manifest]]의 무결성과 [[cybersecurity-property#Authenticity, 부인 방지, 인가|authenticity]]를 확인하게 했다.[@autosar-ap-sws-executionmanagement-2025] R26-11은 Execution Management 명세에서 Trusted Platform을 뺐다.[@autosar-ap-sws-executionmanagement-2026][@autosar-ap-tr-releaseoverview-2026]

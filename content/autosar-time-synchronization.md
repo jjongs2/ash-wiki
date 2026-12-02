@@ -5,7 +5,7 @@ tags:
 verified: 2026-12-02
 ---
 
-**AUTOSAR 시간 동기화**는 [[autosar|AUTOSAR]]가 여러 차량 네트워크에 걸쳐 동기화된 time base를 주는 기능이다. [[autosar-classic-platform|Classic Platform]]에서는 StbM(Synchronized Time-Base Manager)이 시간 제공, time base 상태, time gateway를 맡고, CanTSyn(Time Sync over CAN), FrTSyn(Time Sync over FlexRay), EthTSyn(Time Sync over Ethernet)이 버스마다의 시간 동기화 프로토콜을 맡는다. 쓰임새의 예로는 센서 데이터 융합과 여러 ECU에 걸친 로깅이 있다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026][@autosar-cp-sws-bswgeneral-2026] AUTOSAR R26-11의 BSW(Basic Software) 일반 명세는 StbM을 [[autosar-layered-architecture#BSW의 층|System Services]]에, CanTSyn, FrTSyn, EthTSyn을 [[autosar-communication-stack|Communication Services]]에 둔다.[@autosar-cp-sws-bswgeneral-2026]
+**AUTOSAR 시간 동기화**는 [[autosar|AUTOSAR]]가 여러 차량 네트워크에 걸쳐 동기화된 time base를 주는 기능이다. [[autosar-classic-platform|Classic Platform]]에서는 StbM(Synchronized Time-Base Manager)이 시간 제공, time base 상태, time gateway를 맡고, CanTSyn(Time Sync over CAN), FrTSyn(Time Sync over FlexRay), EthTSyn(Time Sync over Ethernet)이 버스마다의 시간 동기화 프로토콜을 맡는다. 쓰임새의 예로는 센서 데이터 융합과 여러 ECU에 걸친 로깅이 있다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026] AUTOSAR R26-11의 BSW(Basic Software) 일반 명세는 StbM을 [[autosar-layered-architecture#BSW의 층|System Services]]에, CanTSyn, FrTSyn, EthTSyn을 [[autosar-communication-stack|Communication Services]]에 둔다.[@autosar-cp-sws-bswgeneral-2026]
 
 ## StbM
 
@@ -45,7 +45,7 @@ AUTOSAR R26-11의 Time Synchronization over CAN 프로토콜 명세는 두 단�
 
 ![[diagrams/cantsyn-sync-fup-sequence.svg]]
 
-이 프로토콜은 로컬 기준 클럭의 틱 길이 $T_\mathrm{tick}$이 $T_\mathrm{tick} \le 2\,\mu\mathrm{s}$라고 가정한다. 클럭 주파수 $f$로는 $f \ge 500\,\mathrm{kHz}$다. SYNC 메시지의 시간 값 필드가 32비트이므로, 나타낼 수 있는 시간은 최대 4294967295초($2^{32}-1$초)다.[@autosar-fo-prs-timesyncovercanprotocol-2026] AUTOSAR R26-11의 CanTSyn 명세는 시간의 인증 보호를 Classical CAN 버스에는 두지 않는다. 페이로드가 작아 인증을 구현하기 어렵고 어떤 해법을 넣어도 암호 공격이나 DoS(Denial of Service) 같은 취약점이 남으며, 이 릴리스가 나온 2026년의 ECU는 Classical CAN과 [[can-fd|CAN FD]] 채널을 함께 갖추었기 때문이다.[@autosar-cp-sws-timesyncovercan-2026] AUTOSAR R26-11의 Time Synchronization over CAN 프로토콜 명세도 시간의 인증을 CAN FD와 [[can-xl|CAN XL]]에만 둔다.[@autosar-fo-prs-timesyncovercanprotocol-2026]
+이 프로토콜은 로컬 기준 클럭의 틱 길이 $T_\mathrm{tick}$이 $T_\mathrm{tick} \le 2\,\mu\mathrm{s}$라고 가정한다. 클럭 주파수 $f$로는 $f \ge 500\,\mathrm{kHz}$다. SYNC 메시지의 시간 값 필드가 32비트이므로, 나타낼 수 있는 시간은 최대 4294967295초($2^{32}-1$초)다.[@autosar-fo-prs-timesyncovercanprotocol-2026] AUTOSAR R26-11의 CanTSyn 명세는 시간의 인증 보호를 Classical CAN 버스에는 두지 않는다. 페이로드가 작아 인증을 구현하기 어렵고 어떤 해법을 넣어도 암호 공격이나 DoS(Denial of Service) 같은 취약점이 남으며, 2026년의 ECU는 Classical CAN과 [[can-fd|CAN FD]] 채널을 함께 갖추었기 때문이다.[@autosar-cp-sws-timesyncovercan-2026] AUTOSAR R26-11의 Time Synchronization over CAN 프로토콜 명세도 시간의 인증을 CAN FD와 [[can-xl|CAN XL]]에만 둔다.[@autosar-fo-prs-timesyncovercanprotocol-2026]
 
 AUTOSAR R26-11의 FrTSyn 명세는 FlexRay의 시간 동기화를 CAN보다 단순한 메커니즘으로 정한다. FlexRay 노드끼리는 동기화돼 있어야 메시지를 보낼 수 있기 때문이다. Time Master와 Time Slave는 같은 FlexRay global time을 보므로, Time Master는 다음 [[flexray#통신 사이클|사이클]] 가운데 cycle counter가 0인 사이클의 시작 시점에 맞을 시간을 계산해 SYNC 메시지 하나로 보낸다. Time Slave는 받은 값과 자기 [[flexray#시간|macrotick]] counter, cycle counter로 Time Master의 시간을 구한다. 그래서 메시지를 정확히 언제 보내고 받는지는 시간에 그다지 민감하지 않다. 이 명세는 Time Master, Time Gateway, Time Slave가 틱 길이 2 µs인 time base 기준 클럭으로 동작하도록 정한다.[@autosar-cp-sws-timesyncoverflexray-2026]
 

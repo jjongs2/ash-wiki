@@ -7,9 +7,9 @@ verified: 2026-12-02
 
 AUTOSAR R26-11 Layered Software Architecture는 **AUTOSAR 라이브러리**를 관련된 목적의 함수를 모은 것으로 정의한다. 라이브러리는 BSW(Basic Software) 모듈([[autosar-rte|RTE]] 포함), [[autosar-software-component|SW-C]], 다른 라이브러리, [[autosar-layered-architecture#Integration Code와 callout|Integration Code]]가 부를 수 있다. 라이브러리가 부를 수 있는 것은 라이브러리뿐이며, BSW 모듈은 부르지 못한다. 라이브러리는 재진입할 수 있고, 내부 상태가 없으며, 초기화가 필요 없고, 대기 지점이 없는 동기 함수로 이루어진다. 설정을 둘 수는 있지만 권하지 않는다. 라이브러리는 부른 쪽의 context에서, 부른 쪽과 같은 [[autosar-os-application#Memory protection|보호 환경]]으로 실행된다.[@autosar-cp-exp-layeredsoftwarearchitecture-2026]
 
-## 요구사항
+## 호출과 헤더 파일
 
-라이브러리는 [[software-component-port|포트]] 인터페이스를 두지 않고 직접 호출만 받으며, SW-C를 포함한 모든 호출자가 라이브러리 함수를 직접 부른다. 라이브러리 API는 BSW 모듈의 API처럼 헤더 파일에 선언하며, 이 헤더 파일 가운데 `<Mip>.h`는 꼭 있어야 한다. `<Mip>`는 모듈 약어로 만드는 모듈 구현 접두어다.[@autosar-cp-sws-bswgeneral-2026]
+라이브러리는 [[software-component-port#Port interface|포트 인터페이스]]를 두지 않고 직접 호출만 받는다. 라이브러리 API는 BSW 모듈의 API처럼 헤더 파일에 선언하며, 이 헤더 파일 가운데 `<Mip>.h`는 꼭 있어야 한다. `<Mip>`는 모듈 약어로 만드는 모듈 구현 접두어다.[@autosar-cp-sws-bswgeneral-2026]
 
 ## 목록
 

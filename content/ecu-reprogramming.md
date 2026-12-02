@@ -46,7 +46,7 @@ Vector의 Flash Bootloader 기술 문서가 정한 UDS 다운로드 시퀀스에
 
 ISO 15765 시리즈는 점검, 진단, 수리를 위해 차량에 연결하는 외부 시험 장비를 전제한다. [[iso-15765-2|ISO 15765-2]]:2024는 차량 안의 CAN 네트워크가 진단 링크 커넥터에 연결된 외부 장치와 통신을 맺고 유지하고 끝내는 요구사항을 정한다.[@iso-15765-2-obp-2024] ISO 14229-1:2026은 테스터의 예로 정비사가 쓰는 오프보드 스캔 툴을 들고, ECU 안에 온보드 테스터를 구현해 차량 통신 링크에서 진단 서비스를 쓰는 것도 막지 않는다.[@iso-14229-1-obp-2026]
 
-AUTOSAR R26-11의 [[autosar-update-and-configuration-management|UCM]] 명세는 UCM이 [[over-the-air-update|OTA 업데이트]]와 진단으로 하는 정비소 업데이트를 구별하지 않는 것으로 둔다. 진단 응용 프로그램이나 [[autosar-update-and-configuration-management#Vehicle UCM|V-UCM]] 같은 UCM 클라이언트가 그 차이를 감추고 데이터와 순서 제어 명령을 UCM에 넘긴다.[@autosar-ap-sws-updateandconfigurationmanagement-2026] V-UCM은 [[autosar-classic-platform|Classic Platform]] ECU처럼 진단으로 플래시하는 플랫폼을 업데이트할 때 Flashing Adapter를 쓴다. Flashing Adapter는 OEM마다의 진단 시퀀스를 담고 D-PDU(Diagnostic Protocol Data Unit) API(ISO 22900-2)로 [[vehicle-bus|차량 버스]]의 ECU와 통신하며, 그 D-PDU API 구현은 CAN 위의 UDS와 DoIP 위의 UDS를 지원해야 한다.[@autosar-ap-sws-vehicleupdateandconfigurationmanagement-2026]
+AUTOSAR R26-11의 [[autosar-update-and-configuration-management|UCM]] 명세는 업데이트가 [[over-the-air-update|OTA 업데이트]]인지 진단으로 하는 정비소 업데이트인지가 UCM에 드러나지 않게 둔다. 진단 응용 프로그램이나 [[autosar-update-and-configuration-management#Vehicle UCM|V-UCM]] 같은 UCM 클라이언트가 그 차이를 감추고 데이터와 순서 제어 명령을 UCM에 넘긴다.[@autosar-ap-sws-updateandconfigurationmanagement-2026] V-UCM은 [[autosar-classic-platform|Classic Platform]] ECU처럼 진단으로 플래시하는 플랫폼을 업데이트할 때 Flashing Adapter를 쓴다. Flashing Adapter는 OEM마다의 진단 시퀀스를 담고 D-PDU(Diagnostic Protocol Data Unit) API(ISO 22900-2)로 [[vehicle-bus|차량 버스]]의 ECU와 통신하며, 그 D-PDU API 구현은 CAN 위의 UDS와 DoIP 위의 UDS를 지원해야 한다.[@autosar-ap-sws-vehicleupdateandconfigurationmanagement-2026]
 
 ![[diagrams/autosar-v-ucm-update-targets.svg]]
 

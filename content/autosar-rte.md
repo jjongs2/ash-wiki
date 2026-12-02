@@ -7,7 +7,7 @@ tags:
 verified: 2026-12-02
 ---
 
-**RTE**(Run-Time Environment)는 특정 ECU에서 AUTOSAR [[virtual-functional-bus|VFB]]의 인터페이스를 구현한 것이다. RTE는 [[autosar-software-component|SW-C]] 사이의 통신과, SW-C가 BSW(Basic Software) 모듈에 접근하는 수단을 제공한다. RTE 위에 놓이는 application SW-C와 sensor-actuator SW-C는 운영체제와 통신 서비스를 포함한 BSW 모듈에 직접 접근하지 못하며, BSW 모듈과의 통신은 모두 자기 [[software-component-port|포트]]의 AUTOSAR 인터페이스를 거치므로 RTE의 통제 아래 이루어진다. RTE 아래에도 AUTOSAR 인터페이스를 가진 소프트웨어가 있으며, AUTOSAR 서비스, [[ecu-abstraction-layer|ECU Abstraction]], [[autosar-layered-architecture#층 사이 접근|Complex Driver]]가 그것이다. RTE는 SW-C의 포트와 이들의 포트 사이 통신도 맡는다. SW-C 안의 모든 활동은 RTE가 [[rte-event|RTE 이벤트]]에 따라 [[runnable-entity|runnable]]을 촉발하면서 시작된다.[@autosar-cp-sws-rte-2026][@autosar-cp-tr-vfb-2026]
+**RTE**(Run-Time Environment)는 특정 ECU에서 AUTOSAR [[virtual-functional-bus|VFB]]의 인터페이스를 구현한 것이다. RTE는 [[autosar-software-component|SW-C]] 사이의 통신과, SW-C가 BSW(Basic Software) 모듈에 접근하는 수단을 제공한다.[@autosar-cp-tr-vfb-2026] RTE 위에 놓이는 application SW-C와 sensor-actuator SW-C는 운영체제와 통신 서비스를 포함한 BSW 모듈에 직접 접근하지 못하며, BSW 모듈과의 통신은 모두 자기 [[software-component-port|포트]]의 AUTOSAR 인터페이스를 거치므로 RTE의 통제 아래 이루어진다. RTE 아래에도 AUTOSAR 인터페이스를 가진 소프트웨어가 있으며, AUTOSAR 서비스, [[ecu-abstraction-layer|ECU Abstraction]], [[autosar-layered-architecture#층 사이 접근|Complex Driver]]가 그것이다. RTE는 SW-C의 포트와 이들의 포트 사이 통신도 맡는다. SW-C 안의 모든 활동은 RTE가 [[rte-event|RTE 이벤트]]에 따라 [[runnable-entity|runnable]]을 촉발하면서 시작된다.[@autosar-cp-sws-rte-2026]
 
 ## 생성되는 코드
 
@@ -61,14 +61,12 @@ RTE와 [[basic-software-scheduler|SchM]]은 캘리브레이션 파라미터를 �
 
 ## Bypass
 
-Rapid prototyping은 ECU 개발 중에 새 제어 알고리즘을 평가하고 시험하는 데 쓰며, fullpass와 bypass로 나뉜다. Fullpass는 원래 ECU를 RPU(Rapid Prototyping Unit)로 통째로 바꾼다. Bypass는 원래 ECU와 소프트웨어를 제어 루프에 남겨 둔 채, 시험할 알고리즘만 RPU로 옮기거나(external bypass) 원래 ECU 안에서 실행한다(internal bypass). Bypass는 주로 원래 알고리즘의 입력이나 출력을 실행 중에 시험할 알고리즘이 계산한 값으로 바꾼다. RTE는 bypass를 직접 구현하지 않고, Complex Driver나 [[autosar-layered-architecture#Integration Code와 callout|Integration Code]]가 구현하도록 돕는다.[@autosar-cp-sws-rte-2026]
+Rapid prototyping은 ECU 개발 중에 새 제어 알고리즘을 평가하고 시험하는 데 쓰며, fullpass와 bypass로 나뉜다. Fullpass는 원래 ECU를 RPU(Rapid Prototyping Unit)로 통째로 바꾼다. Bypass는 원래 ECU와 소프트웨어를 제어 루프에 남겨 둔 채, 시험할 알고리즘만 RPU로 옮기거나(external bypass) 원래 ECU 안에서 실행한다(internal bypass). Bypass는 주로 원래 알고리즘의 입력이나 출력을 실행 중에 시험할 알고리즘이 계산한 값으로 바꾼다. RTE는 bypass를 직접 구현하지 않고, Complex Driver나 [[autosar-layered-architecture#Integration Code와 callout|Integration Code]]가 구현하도록 돕는다. 돕는 방법은 component wrapper로, bypass를 구현하는 Complex Driver로 원래 SW-C의 구현을 감싸고, RTE가 bypass할 SW-C의 인터페이스 이름에 `Rte_Byps_Write_<p>_<o>`처럼 `Byps_` 삽입어를 넣어 생성한다.[@autosar-cp-sws-rte-2026]
 
 ![[diagrams/rapid-prototyping-fullpass-bypass.svg]]
-
-RTE가 bypass를 돕는 방법은 component wrapper로, bypass를 구현하는 Complex Driver로 원래 SW-C의 구현을 감싼다. RTE는 bypass할 SW-C의 인터페이스 이름에 `Byps_` 삽입어를 넣어 생성한다.[@autosar-cp-sws-rte-2026]
 
 ## 통신 데이터의 주기 처리
 
 RTE는 ComData(시그널이나 시그널 그룹)를 주기적으로 받는 처리를 둔다. RTE는 ComData에 매핑된 VariableDataPrototype을 태스크에 매핑한 설정(`RteComDataMapping`)에 따라 주기 함수 `Rte_ComDataMainFunction`을 생성하고, 매핑된 태스크 안의 정한 자리에서 실행한다. 이 처리는 명시적 읽기로 접근하는 sender-receiver 통신에만 쓸 수 있고, client-server 통신, trigger 통신, 암묵적 읽기·쓰기에는 쓸 수 없다.[@autosar-cp-sws-rte-2026]
 
-이 주기 처리는 COM Handler라고도 부른다. 오류를 일반적인 방식으로 보고하고, 받은 데이터를 SW-C가 쓸 수 있는지 가릴 수 있게 데이터의 상태를 알려 주려고 들인 방식이다.[@autosar-cp-tps-softwarecomponenttemplate-2026] RTE는 주기 함수 안에서, COM에서 데이터를 받지 못한 전송 오류(통신 timeout, [[autosar-e2e-protection|E2E]] 오류 등)와 값이 범위를 벗어나거나 무효인 값 오류를 검사해, 응용이 읽을 수 있게 저장한다.[@autosar-cp-sws-rte-2026]
+이 주기 처리는 COM Handler라고도 부른다. 오류를 공통된 방식으로 보고하고, 받은 데이터를 SW-C가 쓸 수 있는지 가릴 수 있게 데이터의 상태를 알려 주려고 들인 방식이다.[@autosar-cp-tps-softwarecomponenttemplate-2026] RTE는 주기 함수 안에서, COM에서 데이터를 받지 못한 전송 오류(통신 timeout, [[autosar-e2e-protection|E2E]] 오류 등)와 값이 범위를 벗어나거나 무효인 값 오류를 검사하고, 그 오류를 응용이 읽을 수 있게 저장한다.[@autosar-cp-sws-rte-2026]

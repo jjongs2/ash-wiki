@@ -16,7 +16,7 @@ verified: 2026-12-02
 
 ## Execution budget
 
-**Execution budget**은 태스크나 ISR에 허용되는 최대 실행 시간이다. 태스크는 SUSPENDED나 WAITING 상태로 들기 전까지 RUNNING 상태로 있던 순시간을 재고, 여러 번 활성화된 basic 태스크는 이 순시간을 활성화마다 따로 재므로, budget은 활성화 하나의 실행 시간에 걸린다. OS는 [[aperiodic-server#Deferrable server|deferrable server]]로 설정하지 않은 태스크가 SUSPENDED나 WAITING으로 넘어갈 때, ISR은 반환할 때 budget을 다시 채운다.[@autosar-cp-sws-os-2026]
+**Execution budget**은 태스크나 ISR에 허용되는 최대 실행 시간이다. 태스크는 SUSPENDED나 WAITING 상태로 들기 전까지 RUNNING 상태로 있던 순시간을 재고, 여러 번 활성화된 basic 태스크는 이 순시간을 활성화마다 따로 재므로, budget은 활성화 하나의 실행 시간에 걸린다. OS는 [[aperiodic-server#Deferrable server|deferrable server]]로 설정하지 않은 태스크의 budget은 SUSPENDED나 WAITING으로 넘어갈 때, ISR의 budget은 반환할 때 다시 채운다.[@autosar-cp-sws-os-2026]
 
 execution budget을 넘으면 OS는 [[autosar-os#Protection hook|protection hook]]을 E_OS_PROTECTION_TIME으로 부른다. 다만 deferrable server로 설정한 태스크는 hook을 부르는 대신 BUDGET_EXHAUSTED 상태로 옮겨, budget이 다시 채워질 때까지 스케줄하지 않는다.[@autosar-cp-sws-os-2026]
 

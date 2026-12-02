@@ -77,7 +77,7 @@ IP 기반 프로토콜을 쓰는 Raw Data Stream은 TCP나 UDP를 쓰는 [[inter
 
 AUTOSAR Adaptive Platform R25-11은 하드웨어 시험 패턴의 등록과 실행, 시험 결과의 수집과 보고를 맡아 하드웨어 시험에 표준 인터페이스를 주는 Hardware Test Manager를 새 구성 요소로 들였다.[@autosar-ap-tr-releaseoverview-2025]
 
-AUTOSAR Adaptive Platform R25-11은 AUTOSAR 코드 기반의 최소 C++ 버전을 C++17로 올렸고, R26-11에서도 최소 버전은 C++17이다. MISRA C++:2023에 공식적으로 맞추려는 것과, QNX v8처럼 C++14 지원을 그만두는 운영체제 공급사가 있다는 것이 그 까닭이다.[@autosar-ap-tr-releaseoverview-2026][@autosar-ap-tr-releaseoverview-2025]
+AUTOSAR Adaptive Platform R25-11은 AUTOSAR 코드 기반의 최소 C++ 버전을 C++17로 올렸고[@autosar-ap-tr-releaseoverview-2025], R26-11에서도 최소 버전은 C++17이다. MISRA C++:2023에 공식적으로 맞추려는 것과, QNX v8처럼 C++14 지원을 그만두는 운영체제 공급사가 있다는 것이 최소 버전을 C++17로 둔 까닭이다.[@autosar-ap-tr-releaseoverview-2026]
 
 ### 대상 ECU
 
@@ -92,6 +92,6 @@ AUTOSAR 소개 자료는 Adaptive Platform의 대상을 실시간 요구가 밀�
 - 2019년 11월: R19-11부터 Adaptive Platform을 Classic Platform, Foundation과 함께 한 AUTOSAR 릴리스로 낸다. 그 전에는 Classic Platform R4.4.0과 Adaptive Platform R19-03까지 플랫폼마다 따로 냈고, 플랫폼 릴리스마다 Foundation 릴리스가 함께 나왔다.[@autosar-ap-tr-releaseoverview-2026]
 - 2024년 11월: AUTOSAR가 R24-11을 안정화 릴리스로 정했다. 양산급 응용을 위한 안정되고 일관된 API와, 릴리스와 벤더 사이의 호환성을 목표로 했고, 남은 문제는 R25-11에서 풀었다.
 - 2025년 11월 27일: R25-11이 나왔다. [[autosar#릴리스 생명주기|Evolution 단계]]의 minor release다. Safe Hardware Acceleration과 [[autosar-persistency#Remote Persistency|Remote Persistency]]의 소프트웨어 명세, Hardware Test Manager의 요구사항 명세가 새로 들어왔고, Manifest Specification과 [[autosar-identity-and-access-management|Identity and Access Management]]의 요구사항 명세가 빠졌다.[@autosar-ap-tr-releaseoverview-2025]
-- 2026년 11월 26일: 현행 릴리스 R26-11이 나왔다. R25-11을 대체하는 Evolution 단계의 minor release다. Execution Management 명세에서 Trusted Platform이 빠졌다. 설계 설명서는 functional cluster 묶음을 다듬어 Standard Application/Interfaces 묶음을 없앴고, Sensor Interfaces 설명을 뺐다. Sensor Interfaces 명세는 동결되었다. 운영체제 인터페이스의 명세와 요구사항 명세는 내용을 다른 AUTOSAR 문서로 옮겼다.[@autosar-ap-tr-releaseoverview-2026]
+- 2026년 11월 26일: 현행 릴리스 R26-11이 나왔다. R25-11을 대체하는 Evolution 단계의 minor release다. Execution Management 명세에서 [[autosar-execution-management#R26-11에서 빠진 Trusted Platform|Trusted Platform]]이 빠졌다. 설계 설명서는 functional cluster 묶음을 다듬어 Standard Application/Interfaces 묶음을 없앴고, Sensor Interfaces 설명을 뺐다. Sensor Interfaces 명세는 동결되었다. 운영체제 인터페이스의 명세와 요구사항 명세는 내용을 다른 AUTOSAR 문서로 옮겼다.[@autosar-ap-tr-releaseoverview-2026]
 
 AUTOSAR는 Adaptive Platform R20-11을 따르는 구현인 CAPI(Common Adaptive Platform Implementation) 1.0을 내놓았고, CAPI 1.0은 일부 R23-11 인터페이스와도 호환된다. CAPI 1.0은 핵심 functional cluster 15개를 모두 구현하고, 코드 생성기의 소스 코드와 데모를 담는다.[@autosar-capi-release-2026]
