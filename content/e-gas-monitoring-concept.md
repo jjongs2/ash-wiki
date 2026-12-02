@@ -53,4 +53,4 @@ TMS320F28003x에 적용한 E-Gas 감시 개념에서 Level 3 checker는 [[microc
 
 ISO 26262-11:2018은 참고문헌에 E-Gas 감시 개념 6.0판을 든다.[@iso-26262-11-obp-2018]
 
-[[autosar|AUTOSAR]] R25-11의 Functional Safety Measures 문서는 E-Gas 감시 개념을 EGAS 작업 그룹이 표준화한, AUTOSAR 표준에 들지 않는 안전 개념으로 둔다. 이 문서는 감시 소프트웨어를 CDD(Complex Driver)에 두어 관련 입출력에 직접 접근하게 하는 설계를 AUTOSAR Release 4.0으로 쓸 수 있게 하는 기능으로 데이터 손상·손실에 대한 통신 보호, 입출력 데이터와 입출력 하드웨어의 시험·감시, 감시 소프트웨어의 입력 원시 값 접근 같은 것을 든다.[@autosar-cp-exp-functionalsafetymeasures-2025]
+[[autosar|AUTOSAR]] R26-11의 Functional Safety Measures 문서는 E-Gas 감시 개념을 EGAS 작업 그룹이 표준화한, AUTOSAR 표준에 들지 않는 안전 개념으로 둔다. 이 문서는 감시 소프트웨어를 CDD(Complex Driver)에 두어 관련 입출력에 직접 접근하게 하는 설계를 AUTOSAR Release 4.0으로 쓸 수 있다고 한다.[@autosar-cp-exp-functionalsafetymeasures-2026]

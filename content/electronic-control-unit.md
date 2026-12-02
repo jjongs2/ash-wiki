@@ -5,7 +5,7 @@ tags:
 verified: 2026-10-22
 ---
 
-**ECU**(Electronic Control Unit)는 차량 제어 기능에 쓰는 임베디드 컴퓨터로, [[vehicle-bus|차량 네트워크]]와 센서, 액추에이터에 이어진다.[@autosar-fo-tr-glossary-2025][@iso-17978-1-obp-2026] NXP 백서에 따르면 백서가 나온 2017년에 저가·중급 차에는 ECU가 30개쯤 들 수 있었고, 고급 차에는 100개쯤 들 수 있었다.[@nxp-fvnecua4wp-2017]
+**ECU**(Electronic Control Unit)는 차량 제어 기능에 쓰는 임베디드 컴퓨터로, [[vehicle-bus|차량 네트워크]]와 센서, 액추에이터에 이어진다.[@autosar-fo-tr-glossary-2026][@iso-17978-1-obp-2026] NXP 백서에 따르면 백서가 나온 2017년에 저가·중급 차에는 ECU가 30개쯤 들 수 있었고, 고급 차에는 100개쯤 들 수 있었다.[@nxp-fvnecua4wp-2017]
 
 ## 진단에서의 ECU
 
@@ -31,4 +31,4 @@ TI의 2024년 백서에 따르면 [[ee-architecture#존 아키텍처|존 아키�
 
 ## 갈래
 
-역할에 따른 ECU의 갈래로, AUTOSAR R25-11 용어집은 통신 채널 둘 이상에 이어져 [[gateway|게이트웨이]] 기능을 하는 ECU를 **Gateway ECU**로, 차량용 [[ethernet-switch|이더넷 스위치]]를 제어하면서 스스로도 네트워크 통신에 참여하는 ECU를 **Host ECU**로 정의한다.[@autosar-fo-tr-glossary-2025]
+역할에 따른 ECU의 갈래로, AUTOSAR R26-11 용어집은 통신 채널 둘 이상에 이어져 [[gateway|게이트웨이]] 기능을 하는 ECU를 **Gateway ECU**로, 차량용 [[ethernet-switch|이더넷 스위치]]를 제어하면서 스스로도 네트워크 통신에 참여하는 ECU를 **Host ECU**로 정의한다.[@autosar-fo-tr-glossary-2026]

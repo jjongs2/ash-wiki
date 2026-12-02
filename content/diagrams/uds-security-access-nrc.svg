@@ -57,7 +57,7 @@
   </g>
 
   <g text-anchor="middle" font-size="12" fill="var(--text, #727981)">
-    <text x="270" y="384">AUTOSAR R25-11의 Dcm 명세. 한도는 DcmDspSecurityNumAttDelay다.</text>
+    <text x="270" y="384">AUTOSAR R26-11의 Dcm 명세. 한도는 DcmDspSecurityNumAttDelay다.</text>
     <text x="270" y="402">키 비교가 실패한 두 경우 모두 보안 수준은 바뀌지 않는다.</text>
   </g>
 </svg>

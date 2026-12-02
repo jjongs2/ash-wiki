@@ -20,16 +20,14 @@
   </g>
 
   <!-- Crypto Services -->
-  <rect x="140" y="100" width="330" height="50" rx="2" stroke="var(--ink, #727981)" stroke-width="1.5" />
-  <rect x="340" y="108" width="110" height="34" rx="2" stroke="var(--ink, #727981)" stroke-width="1.5" fill="var(--surface, none)" />
+  <rect x="140" y="100" width="330" height="50" rx="2" stroke="var(--ink, #727981)" stroke-width="1.5" fill="var(--surface, none)" />
   <rect x="510" y="100" width="120" height="50" rx="2" stroke="var(--ink, #727981)" stroke-width="1.5" fill="var(--surface, none)" />
   <g text-anchor="middle" fill="var(--text, #727981)">
-    <text x="230" y="121">Csm</text>
-    <text x="395" y="130">job 큐</text>
+    <text x="305" y="121">Csm</text>
     <text x="570" y="121">KeyM</text>
   </g>
   <g text-anchor="middle" font-size="12" fill="var(--text, #727981)">
-    <text x="230" y="139">Crypto Services 층</text>
+    <text x="305" y="139">Crypto Services 층</text>
     <text x="570" y="139">Crypto Services 층</text>
   </g>
 
@@ -64,7 +62,7 @@
 
   <!-- 채널 -->
   <g stroke="var(--blue, #336fb8)" stroke-width="1.5">
-    <line x1="394" y1="144" x2="394" y2="192" marker-end="url(#arrow-blue)" />
+    <line x1="394" y1="152" x2="394" y2="192" marker-end="url(#arrow-blue)" />
     <line x1="394" y1="246" x2="394" y2="300" marker-end="url(#arrow-blue)" />
   </g>
   <text x="402" y="174" font-size="12" fill="var(--text, #727981)">채널</text>

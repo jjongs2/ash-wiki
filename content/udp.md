@@ -38,7 +38,7 @@ UDP는 데이터그램 방식의 패킷 교환 통신을 제공하고, 전달과
 
 RFC 8095에 따르면 UDP는 [[osi-model#연결형과 비연결형|연결을 맺지 않고]] 데이터그램이라 부르는 독립된 메시지 단위로 보내며, 송신과 수신은 메시지 경계를 지킨다. 데이터그램은 순서가 바뀌거나 잃거나 중복되어 닿을 수 있다. 브로드캐스트 데이터그램은 IPv4에서, 멀티캐스트 데이터그램은 IPv4와 IPv6에서 보낼 수 있다.[@ietf-rfc-8095-2017]
 
-[[some-ip-sd|SOME/IP-SD]] 메시지는 UDP로 보낸다.[@autosar-fo-prs-someipservicediscoveryprotocol-2025] [[autosar|AUTOSAR]]의 [[doip|DoIP]] 모듈은 차량 식별 요청을 UDP로 받는다.[@autosar-cp-sws-diagnosticoverip-2025]
+[[some-ip-sd|SOME/IP-SD]] 메시지는 UDP로 보낸다.[@autosar-fo-prs-someipservicediscoveryprotocol-2026] [[autosar|AUTOSAR]]의 [[doip|DoIP]] 모듈은 차량 식별 요청을 UDP로 받는다.[@autosar-cp-sws-diagnosticoverip-2026]
 
 ## 메시지 크기
 

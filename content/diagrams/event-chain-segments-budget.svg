@@ -50,5 +50,5 @@
     <text x="420" y="192">응답 = 자극</text>
   </g>
 
-  <text x="340" y="228" text-anchor="middle" font-size="12" fill="var(--text, #727981)">예산 1 + 예산 2 + 예산 3 ≤ 전체 예산</text>
+  <text x="340" y="228" text-anchor="middle" font-size="12" fill="var(--text, #727981)">상향식 합성에서는 예산 1 + 예산 2 + 예산 3 ≤ 전체 예산</text>
 </svg>

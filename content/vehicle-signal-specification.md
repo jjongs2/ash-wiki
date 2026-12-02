@@ -63,7 +63,7 @@ COVESA에 따르면 VSS는 차량 안과 클라우드에서 차량 데이터를 
 
 VSS는 차량 응용에서 의미가 잘 정해진 차량 정보를 주고받는 표준으로 쓸 수 있다. [[vehicle-bus|차량 버스]]로 오가는 원시 데이터인 속성, 센서, 액추에이터와 인포테인먼트 쪽 데이터를 함께 다룬다. 표준 카탈로그의 데이터는 벤더에 매이지 않는 것을 목표로 하고, VSS 문법을 따르는 벤더 고유의 확장과 조정은 따로 정의할 수 있다. VSS 데이터에 접근하는 프로토콜로는 COVESA의 VISS(Vehicle Information Service Specification)가 있다. VISS는 판에 따라 WebSocket, HTTP, [[mqtt|MQTT]], gRPC 같은 전송 프로토콜 위에서 JSON 메시지로 VSS 데이터에 접근하는 프로토콜을 정한다.[@covesa-vss-6-1-2026]
 
-AUTOSAR R25-11의 [[autosar-adaptive-platform|Adaptive Platform]]은 [[autosar-adaptive-platform#그 밖의 functional cluster|Automotive API Gateway]]가 외부 인터페이스(VISS/VSS)의 차량 데이터를 차량 안 `ara::com` 서비스 인터페이스의 데이터에 대응시키도록 정한다.[@autosar-ap-exp-platformdesign-2025]
+AUTOSAR R26-11의 [[autosar-adaptive-platform|Adaptive Platform]]은 [[autosar-adaptive-platform#그 밖의 functional cluster|Automotive API Gateway]]가 외부 인터페이스(VISS/VSS)의 차량 데이터를 차량 안 `ara::com` 서비스 인터페이스의 데이터에 대응시키도록 정한다.[@autosar-ap-exp-platformdesign-2026]
 
 Eclipse Kuksa Databroker는 차량 안의 마이크로프로세서 기반 플랫폼에서 돌도록 만든, 자원을 적게 쓰는 VSS 신호 트리 구현이다. 차량의 응용은 Databroker의 gRPC API로 신호를 조회하고, 센서와 액추에이터의 값을 갱신하고, 관심 있는 신호의 변경을 통지받는다. Kuksa provider는 [[electronic-control-unit|ECU]]와 대개 [[can|CAN]] 버스나 [[some-ip|SOME/IP]] 같은 [[ethernet|이더넷]] 기반 프로토콜로 데이터를 주고받으며, 이 프로토콜의 저수준 메시지와 Databroker의 gRPC API 호출 사이를 변환해 Databroker와 ECU를 잇는다.[@eclipse-kuksa-databroker-2026]
 
