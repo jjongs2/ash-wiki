@@ -14,7 +14,7 @@
 위에서부터 보고, 처음 걸리는 것 하나만 한다. 아무것도 없으면 바꾸지 않고 `할 일 없음`으로 보고한다. 할 일을 만들어 내지 않는다.
 
 1. **main의 고장**: main의 마지막 `ci.yml`이나 `edition-status.yml` 실행이 실패했거나, main의 마지막 커밋에 `ci.yml` 실행이 없거나(먼저 [부른다](#배포)), 그 커밋의 `Cloudflare Pages` 검사가 실패했거나 한 시간 넘게 끝나지 않았다. → [고장](#고장)
-2. **끊긴 일**: 표식이 있는 열린 PR, 자율 유지보수가 초안으로 돌려 둔 Dependabot PR, `in-progress`인 이슈(`agent/*` 브랜치가 있는 것은 ticket-runner의 것이므로 뺀다), 또는 PR이 한 번도 없었던 `content/news-*`, `content/lint-*`, `fix/autopilot-*` 브랜치. PR에 스킬이 다는 댓글(소식의 판정표 등)이 빠졌으면 단다.
+2. **끊긴 일**: 표식이 있는 열린 PR, 자율 유지보수가 초안으로 돌려 둔 Dependabot PR, `in-progress`인 이슈, 또는 PR이 한 번도 없었던 `content/news-*`, `content/lint-*`, `fix/autopilot-*` 브랜치. PR에 스킬이 다는 댓글(소식의 판정표 등)이 빠졌으면 단다.
 3. **머지되지 못하는 Dependabot PR**: 검사가 실패했거나, main과 충돌한 채 하루가 지났거나, 같은 브랜치 이름의 PR이 전에 머지된 적이 있는(되돌린) 것. 검사를 통과했는데 Auto Merge의 로그에 머지 호출이 실패했다고 남은 것도 든다. 보안 알림을 닫는 것부터, 심각한 순서로 본다. 심각도가 같으면 번호가 작은 것부터다. 나머지는 GitHub가 머지하므로 손대지 않는다. `chore: 되돌린 의존성`으로 시작하는 이슈가 열려 있으면 이 항목은 건너뛴다. → [의존성](#의존성)
 4. **`ready-for-agent` 이슈**: 열린 blocker가 없는 것 가운데 번호가 작은 것. `ingest:`는 맡지 않는다. 소스 노트의 [격리 경계](../docs/adr/0001-isolation-boundary.md)는 사람이 지켜야 하고, 노트는 여기에 없다. → [이슈](#이슈)
 5. **주간 소식**: 2026-w49부터 직전에 끝난 주까지 `content/news/`에 없는 주 가운데 가장 오래된 것 하나. 그 주차의 PR이 머지되지 않고 닫혔거나 머지된 적이 있는데 파일이 없으면 소유자가 뺀 것이다. 다시 만들지 않는다. → [주간 소식](#주간-소식)
@@ -172,7 +172,6 @@ npm run check
 
 **열지 않을 조건**
 
-- ticket-runner가 저장소를 쥐고 있다: `git fetch -q origin ticket-runner/lock && git show FETCH_HEAD:lock.json`의 `held`가 참이거나 읽을 수 없다. 다음 예비 예약에서 다시 본다.
 - `chore: 자율 유지보수 막힘(main 고장)` 이슈가 `ready-for-human`이 붙은 채 열려 있고, main의 마지막 커밋에서 `check`나 `Cloudflare Pages`가 아직 성공하지 않았다. 예비 예약에서만 다시 본다. main이 정상이면 이슈가 남아 있어도 연다.
 - `AUTO_MERGE`가 꺼져 있다: `auto-merge.yml`에서 끝났고 `cancelled`가 아닌 마지막 실행(`workflow_run`, `schedule`, `workflow_dispatch` 이벤트)이 `skipped`다. 실행이 아직 없으면 이 조건은 넘긴다. 예비 예약에서만 다시 본다.
 
@@ -186,7 +185,6 @@ npm run check
 **더 알릴 것**
 
 - 위의 main 고장이나 `AUTO_MERGE` 꺼짐으로 열지 않을 때: 처음 볼 때 한 번
-- ticket-runner 때문에 24시간 넘게 열지 못했을 때: 한 번
 - 소유자가 볼 `## Open Questions`가 있을 때
 - `chore: 되돌린 의존성` 이슈가 7일 넘게 열려 있을 때: 7일마다 한 번. 그동안 보안 업데이트도 멈춘다
 
@@ -194,5 +192,4 @@ npm run check
 
 ## 지킬 것
 
-- `agent/*`, `ticket-runner/*` 브랜치에는 push하지 않는다.
 - 이 저장소는 공개다. 소유자의 개인정보와 다른 저장소의 내용은 어디에도 적지 않는다.
