@@ -29,7 +29,7 @@ Product Owner가 고른 답(2026-12-24):
 ## 하는 것
 
 - `.workforce/autopilot.md`: 작업 세션의 지시. 할 일 하나를 골라 PR을 올리고 머지와 배포를 확인한다.
-- `.workforce/dispatcher.md`: 진행 세션의 지시. 보고를 받아 다음 작업 세션을 하나씩 연다.
+- `.workforce/dispatcher.md`: 진행 세션의 지시. 보고를 받아 다음 작업 세션을 하나씩 연다. 뒤에 공통 규칙을 `workforce` 플러그인으로 옮기며 지웠다(결정 로그 D38).
 - `.github/workflows/auto-merge.yml`, `tools/auto-merge/`: 저장소 변수 `AUTO_MERGE`가 켜져 있으면 자율 유지보수와 Dependabot의 PR을 검사 뒤 하나씩 머지한다.
 - `ci.yml`에 `workflow_dispatch`: `GITHUB_TOKEN`의 머지는 main의 push 실행을 부르지 않으므로 머지한 job이 직접 부른다.
 - `.claude/settings.json`: 병합 명령을 막는다.
