@@ -151,8 +151,11 @@ export function checkOutput(tree: Tree, outDir: string): Violation[] {
       const segments = tag.split("/")
       for (let depth = segments.length; depth > 0; depth--) {
         const listed = segments.slice(0, depth).join("/")
-        const tagPath = path.join(outDir, "tags", `${slugTag(listed)}.html`)
-        if (!fs.existsSync(tagPath)) {
+        // tag-page는 하위 태그가 있고 표시 이름 파일이 없는 태그의 목록을 tags/<태그>/index.html로 낸다.
+        const tagPath = [`${slugTag(listed)}.html`, path.join(slugTag(listed), "index.html")]
+          .map((file) => path.join(outDir, "tags", file))
+          .find((file) => fs.existsSync(file))
+        if (!tagPath) {
           violations.push({ file: page.file, line, message: `태그 목록이 없다: tags/${listed}` })
         } else if (!linked.test(fs.readFileSync(tagPath, "utf8"))) {
           violations.push({

@@ -1,7 +1,7 @@
 diff --git a/node_modules/@quartz-community/syntax-highlighting/dist/index.js b/node_modules/@quartz-community/syntax-highlighting/dist/index.js
 --- a/node_modules/@quartz-community/syntax-highlighting/dist/index.js
 +++ b/node_modules/@quartz-community/syntax-highlighting/dist/index.js
-@@ -28909,8 +28909,11 @@ var SyntaxHighlighting = (userOpts) => {
+@@ -27596,8 +27596,11 @@ var SyntaxHighlighting = (userOpts) => {
        const js = [];
        const css = [];
        if (clipboard) {
