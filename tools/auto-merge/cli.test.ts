@@ -22,12 +22,14 @@ const dispatchCall = `POST ${api}/actions/workflows/ci.yml/dispatches`
 const deleteCall = (branch: string) => `DELETE ${api}/git/refs/heads/${branch}`
 const pullRead = `GET ${api}/pulls/7`
 const pullList = `GET ${api}/pulls?state=open&base=main&per_page=100&page=1`
-const runsRead = (ref: string) => `GET ${api}/actions/runs?head_sha=${ref}&per_page=100`
+const runsRead = (ref: string) =>
+  `GET ${api}/actions/workflows/ci.yml/runs?head_sha=${ref}&per_page=100`
 const checksRead = (ref: string) =>
   `GET ${api}/commits/${ref}/check-runs?check_name=Cloudflare%20Pages&filter=all&per_page=100`
 const filesRead = (page: number) => `GET ${api}/pulls/7/files?per_page=100&page=${page}`
 const packageRead = (ref: string) => `GET ${api}/contents/package.json?ref=${ref}`
 const closedRead = `GET ${api}/pulls?state=closed&head=jjongs2:dependabot/npm_and_yarn/ws-8.23.0&per_page=100&page=1`
+const issuesRead = `GET ${api}/issues?state=open&creator=jjongs2&per_page=100&page=1`
 const mainRead = `GET ${api}/git/ref/heads/main`
 
 interface Answer {
@@ -74,6 +76,7 @@ const preview = (changes: object = {}) => ({
   app: { slug: "cloudflare-workers-and-pages" },
   status: "completed",
   conclusion: "success",
+  started_at: new Date().toISOString(),
   ...changes,
 })
 const checks = (...list: object[]) => [{ body: { total_count: list.length, check_runs: list } }]
@@ -90,6 +93,7 @@ const ready = (changes: object = {}): Record<string, Answer[]> => ({
   [mainRead]: [{ body: { object: { sha: mainSha } } }],
   [runsRead(mainSha)]: runs(mainRun()),
   [checksRead(mainSha)]: checks(preview()),
+  [issuesRead]: [{ body: [{ title: "다른 이슈" }] }],
   [pullList]: [{ body: [pull(changes)] }],
   [pullRead]: [{ body: pull(changes) }],
   [runsRead(sha)]: runs(ciRun()),
@@ -195,19 +199,16 @@ describe("머지 조건", { concurrency: true }, () => {
   })
 
   const pulls: [string, object, RegExp][] = [
-    [
-      "1. 다른 저장소의 브랜치",
-      head({ repo: { full_name: "other/ash-wiki" } }),
-      /머지할 PR이 없다/,
-    ],
-    ["1. 지워진 fork", head({ repo: null }), /머지할 PR이 없다/],
-    ["1. main이 아닌 base", { base: { ref: "dev", sha: baseSha } }, /머지할 PR이 없다/],
-    ["1. 초안", { draft: true }, /머지할 PR이 없다/],
-    ["2. ready-for-human", { labels: [{ name: "ready-for-human" }] }, /머지할 PR이 없다/],
-    ["3. 표식 없음", { body: "본문" }, /머지할 PR이 없다/],
-    ["3. 본문 없음", { body: null }, /머지할 PR이 없다/],
+    ["1. 다른 저장소의 브랜치", head({ repo: { full_name: "other/ash-wiki" } }), /저장소의 브랜치/],
+    ["1. 지워진 fork", head({ repo: null }), /저장소의 브랜치/],
+    ["1. main이 아닌 base", { base: { ref: "dev", sha: baseSha } }, /main으로/],
+    ["1. 초안", { draft: true }, /초안/],
+    ["2. ready-for-human", { labels: [{ name: "ready-for-human" }] }, /ready-for-human/],
+    ["3. 표식 없음", { body: "본문" }, /표식/],
+    ["3. 표식을 글 속에서 설명", { body: "본문 끝에 `<!-- autopilot -->`을 넣는다" }, /표식/],
+    ["3. 본문 없음", { body: null }, /표식/],
     ["main과 충돌", { mergeable: false }, /충돌/],
-    ["3. 다른 사람이 연 PR", { user: { login: "stranger" } }, /머지할 PR이 없다/],
+    ["3. 다른 사람이 연 PR", { user: { login: "stranger" } }, /연 사람/],
   ]
   for (const [name, changes, reason] of pulls) test(name, () => refuses(ready(changes), reason))
 
@@ -410,6 +411,7 @@ describe("읽기 실패", { concurrency: true }, () => {
     mainRead,
     runsRead(mainSha),
     checksRead(mainSha),
+    issuesRead,
     pullList,
     pullRead,
     runsRead(sha),
@@ -541,6 +543,35 @@ describe("main의 상태", { concurrency: true }, () => {
       assert.deepStrictEqual(result.writes, mergedFix)
     })
   }
+
+  test("배포가 한 시간 넘게 끝나지 않으면 고장으로 본다", () => {
+    const stuck = preview({
+      status: "in_progress",
+      conclusion: null,
+      started_at: "2026-12-10T06:00:00Z",
+    })
+    refuses({ ...ready(), [checksRead(mainSha)]: checks(stuck) }, /고장 나/)
+  })
+
+  test("훑는 사이 main이 바뀌었으면 머지하지 않는다", () => {
+    const moved = [{ body: { object: { sha: mainSha } } }, { body: { object: { sha: baseSha } } }]
+    refuses({ ...ready(), [mainRead]: moved }, /main이 바뀌었다/)
+  })
+
+  test("되돌린 의존성 이슈가 열려 있으면 Dependabot PR만 둔다", () => {
+    const held = { [issuesRead]: [{ body: [{ title: "chore: 되돌린 의존성(ws 8.23.0)" }] }] }
+    refuses({ ...dependabotReady(), ...held }, /되돌린 의존성/)
+    merges({ ...ready(), ...held })
+  })
+
+  test("앞의 PR을 읽지 못해도 다음 것을 머지하고, 실패로 끝낸다", () => {
+    const result = run({
+      ...fixReady(),
+      [`GET ${api}/pulls/9`]: [{ error: "gh: Server Error (HTTP 502)" }],
+    })
+    assert.strictEqual(result.status, 1, result.output)
+    assert.deepStrictEqual(result.writes, [mergeCall, dispatchCall, deleteCall("content/news")])
+  })
 
   test("workflow_dispatch로 다시 돌린 CI가 성공했으면 정상이다", () => {
     const again = mainRun({

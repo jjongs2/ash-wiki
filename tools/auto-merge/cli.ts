@@ -10,13 +10,18 @@ import { isDeepStrictEqual } from "node:util"
 // 환경 변수: GITHUB_REPOSITORY, GH_TOKEN. AUTO_MERGE_RETRY_MS는 테스트가 머지 재시도 간격을 줄여 쓴다.
 // 종료 코드: 머지할 것이 없으면 0, 읽기나 쓰기가 실패하면 1.
 
-const marker = "<!-- autopilot -->"
+// 본문에서 한 줄을 다 쓸 때만 표식이다. 글 속에서 설명하는 것은 세지 않는다.
+const marker = /^<!-- autopilot -->\s*$/m
 const humanLabel = "ready-for-human"
 const dependabot = "dependabot[bot]"
 const ciPath = ".github/workflows/ci.yml"
 const outlets = ".claude/skills/wiki-news/outlets.md"
 // main이 고장 났을 때는 고치거나 되돌리는 이 브랜치만 머지한다.
 const fixPrefix = "fix/autopilot-"
+// 되돌린 의존성이 다시 머지되지 않게, 이 제목으로 시작하는 소유자의 이슈가 열려 있으면 Dependabot PR을 모두 둔다.
+// 묶음 PR은 구성이 바뀌면 이름도 바뀌고, 같은 버전이 단독 PR과 묶음에 함께 들기도 해 PR 이름으로는 못 가린다.
+const holdTitle = "chore: 되돌린 의존성"
+const pagesTimeoutMs = 60 * 60 * 1000
 const attempts = 3
 const dependencyKeys = [
   "dependencies",
@@ -59,6 +64,7 @@ interface CheckRun {
   app: { slug: string }
   status: string
   conclusion: string | null
+  started_at: string | null
 }
 
 interface ChangedFile {
@@ -78,7 +84,7 @@ function pullRefusal(pull: PullRequest, repo: string): string | undefined {
   if (pull.user.login === dependabot) return
   if (pull.user.login !== repo.split("/")[0])
     return "PR을 연 사람이 저장소 소유자도 Dependabot도 아니다"
-  if (!pull.body?.includes(marker)) return "자율 유지보수의 표식이 없다"
+  if (!marker.test(pull.body ?? "")) return "자율 유지보수의 표식이 없다"
 }
 
 function latestCiRun(runs: Run[], sha: string, events: string[]): Run | undefined {
@@ -193,8 +199,10 @@ function readPackage(ref: string): unknown {
 }
 
 const readRuns = (sha: string) =>
-  gh<{ workflow_runs: Run[] }>("GET", `${api}/actions/runs?head_sha=${sha}&per_page=100`)
-    .workflow_runs
+  gh<{ workflow_runs: Run[] }>(
+    "GET",
+    `${api}/actions/workflows/ci.yml/runs?head_sha=${sha}&per_page=100`,
+  ).workflow_runs
 
 const readPages = (sha: string) =>
   latestPages(
@@ -209,9 +217,11 @@ function callCi() {
   console.log("main에서 ci.yml을 불렀다")
 }
 
+const readMain = () =>
+  gh<{ object: { sha: string } }>("GET", `${api}/git/ref/heads/main`).object.sha
+
 // main의 head가 어떤 상태인지 본다. 앞의 머지가 아직 확인되지 않았으면 기다린다.
-function mainState(): "ok" | "broken" | "wait" {
-  const main = gh<{ object: { sha: string } }>("GET", `${api}/git/ref/heads/main`).object.sha
+function mainState(main: string): "ok" | "broken" | "wait" {
   const run = latestCiRun(readRuns(main), main, ["push", "workflow_dispatch"])
   if (!run) {
     // GITHUB_TOKEN의 머지는 push 실행을 부르지 않는다. 머지한 실행이 부르지 못하고 끝났으면 여기서 부른다.
@@ -219,7 +229,10 @@ function mainState(): "ok" | "broken" | "wait" {
     return "wait"
   }
   const pages = readPages(main)
-  if (run.status !== "completed" || (pages && pages.status !== "completed")) return "wait"
+  if (run.status !== "completed") return "wait"
+  // 끝나지 않는 배포를 끝없이 기다리지 않는다.
+  const deploying = pages && pages.status !== "completed"
+  if (deploying && Date.now() - Date.parse(pages.started_at ?? "") < pagesTimeoutMs) return "wait"
   return succeeded(run) && (!pages || succeeded(pages)) ? "ok" : "broken"
 }
 
@@ -262,11 +275,13 @@ function refusalOf(pull: PullRequest): string | undefined {
 
 // 부를 때마다 직전에 PR을 다시 읽어 그대로인지 본다. 머지 호출이 실패해도 머지됐을 수 있다.
 // sha를 넘기므로 다시 해도 다른 커밋은 머지되지 않는다.
-async function merge({ number, head: { sha } }: PullRequest): Promise<boolean> {
+async function merge({ number, head: { sha } }: PullRequest, main: string): Promise<boolean> {
   for (let attempt = 1; ; attempt++) {
     const now = readPull(number)
     if (attempt > 1 && now.merged) return true
-    const refusal = now.head.sha === sha ? pullRefusal(now, repo) : "새 커밋이 있다"
+    let refusal = now.head.sha === sha ? pullRefusal(now, repo) : "새 커밋이 있다"
+    // 훑는 사이 사람이 머지했으면 그 결과부터 확인해야 한다.
+    if (!refusal && readMain() !== main) refusal = "그사이 main이 바뀌었다"
     if (refusal) {
       console.log(`#${number} 머지하지 않는다: ${refusal}`)
       return false
@@ -286,24 +301,38 @@ async function merge({ number, head: { sha } }: PullRequest): Promise<boolean> {
 }
 
 async function main() {
-  const state = mainState()
+  const head = readMain()
+  const state = mainState(head)
   if (state === "wait") return console.log("main의 CI나 배포가 끝나기를 기다린다")
 
-  const candidates = pages<PullRequest>(`${api}/pulls?state=open&base=main`)
-    .filter((pull) => !pullRefusal(pull, repo))
-    .sort((a, b) => a.number - b.number)
-  const fixes = candidates.filter((pull) => pull.head.ref.startsWith(fixPrefix))
-  if (state === "broken") console.log("main이 고장 나 고치는 PR만 본다")
-  const queue = state === "broken" ? fixes : [...new Set([...fixes, ...candidates])]
+  const owner = repo.split("/")[0]
+  const issues = pages<{ title: string }>(`${api}/issues?state=open&creator=${owner}`)
+  const held = issues.some((issue) => issue.title.startsWith(holdTitle))
+  if (held) console.log(`\`${holdTitle}\` 이슈가 열려 있어 Dependabot PR은 머지하지 않는다`)
+  if (state === "broken") console.log(`main이 고장 나 ${fixPrefix}* 브랜치만 머지한다`)
+
+  const isFix = (pull: PullRequest) => pull.head.ref.startsWith(fixPrefix)
+  const queue = pages<PullRequest>(`${api}/pulls?state=open&base=main`)
+    .filter((pull) => state === "ok" || isFix(pull))
+    .filter((pull) => !(held && pull.user.login === dependabot))
+    .sort((a, b) => Number(isFix(b)) - Number(isFix(a)) || a.number - b.number)
 
   for (const { number } of queue) {
-    const pull = readPull(number)
-    const refusal = refusalOf(pull)
-    if (refusal) {
-      console.log(`#${number} 머지하지 않는다: ${refusal}`)
+    let pull: PullRequest
+    try {
+      pull = readPull(number)
+      const refusal = refusalOf(pull)
+      if (refusal) {
+        console.log(`#${number} 머지하지 않는다: ${refusal}`)
+        continue
+      }
+    } catch (error) {
+      // 하나를 읽지 못해도 나머지는 본다.
+      console.log(`#${number} 읽지 못해 머지하지 않는다: ${(error as Error).message}`)
+      process.exitCode = 1
       continue
     }
-    if (!(await merge(pull))) continue
+    if (!(await merge(pull, head))) continue
     console.log(`#${number} 머지했다`)
     callCi()
     const branch = pull.head.ref.split("/").map(encodeURIComponent).join("/")
