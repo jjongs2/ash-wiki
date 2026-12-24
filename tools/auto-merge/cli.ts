@@ -78,7 +78,7 @@ function pullRefusal(pull: PullRequest, repo: string, sha: string): string | und
   if (pull.state !== "open") return "열린 PR이 아니다"
   if (pull.head.repo?.full_name !== repo) return "이 저장소의 브랜치가 아니다"
   if (pull.base.ref !== "main") return "main으로 가는 PR이 아니다"
-  if (pull.draft) return "초안이다"
+  if (pull.draft !== false) return "초안이다"
   if (pull.head.sha !== sha) return "head가 이벤트의 SHA가 아니다"
   if (!labels.includes(mergeLabel)) return `\`${mergeLabel}\` 라벨이 없다`
   if (labels.includes(humanLabel)) return `\`${humanLabel}\` 라벨이 있다`
@@ -121,6 +121,9 @@ function isBlocked(file: string): boolean {
     [
       "ticket-runner.json",
       ".node-version",
+      ".npmrc",
+      ".prettierignore",
+      "tsconfig.json",
       "tools/repo.ts",
       "tools/edition-status/cli.ts",
       "tools/edition-status/coverage.ts",
