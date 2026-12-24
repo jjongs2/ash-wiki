@@ -46,7 +46,7 @@ triage를 거쳐 티켓이 되기 전의 항목 세 종류는 이슈 대신 [ash
 ### draft 꼴
 
 - 제목은 `<접두사>: <지금 일어나는 일>` 명사구다. 접두사는 위 종류 표에 있다. 예: `term: secure·protect의 "지키다"·"보호하다" 혼용`
-- 본문은 ticket-runner의 [Note 꼴](https://github.com/jjongs2/ticket-runner/blob/main/docs/templates/note-comment.md)에서 `**Evidence**:`, `**Impact**:`, `**Next**:` 세 칸을 쓴다. Next는 뺄 수 있다. 굵은 요약 줄은 제목으로 올리고, 표식 줄과 `From` 줄은 `Origin`이 대신한다.
+- 본문은 `**Evidence**:`, `**Impact**:`, `**Next**:` 세 칸으로 쓴다. Next는 뺄 수 있다.
   - Evidence: 어디서 무엇을 봤는지. 걸린 페이지의 슬러그는 `` `<슬러그>` ``로 적는다. [찾기](#찾기)가 이 꼴로 찾는다
   - Impact: 독자나 다음 흐름이 겪는 일
   - Next: 고칠 길이나 소유자가 내릴 결정과 권고
