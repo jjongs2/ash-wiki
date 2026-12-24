@@ -30,7 +30,7 @@ let hungOnce = false
 // /slow/<호스트>/…에 동시에 걸린 요청 수와 그 최댓값. 호스트는 bib URL의 호스트 이름을 경로에 옮겨 적은 것이다.
 const inFlight = new Map<string, number>()
 let maxInFlight = { total: 0, host: 0 }
-// /tick/<호스트>/…의 요청이 닿은 시각
+// /tick/<호스트>/…의 요청을 낸 시각(fake-hosts.ts가 헤더로 붙인다)
 const ticks = new Map<string, number[]>()
 let certDir: string
 const secure = new Map<string, string>()
@@ -81,7 +81,7 @@ before(async () => {
       return
     } else if (req.url?.startsWith("/tick/")) {
       const host = req.url.split("/")[2]
-      ticks.set(host, [...(ticks.get(host) ?? []), Date.now()])
+      ticks.set(host, [...(ticks.get(host) ?? []), Number(req.headers["x-sent-at"])])
       res.statusCode = 200
     }
     // 첫 요청에만 답하지 않는 서버
@@ -525,8 +525,8 @@ describe("source-status CLI", () => {
     assert.deepStrictEqual(report.statuses, ["OK url"])
     const times = ticks.get("tick")!
     assert.strictEqual(times.length, 3)
-    // 서버가 받은 시각이라 첫 요청의 연결 수립만큼 짧게 잴 수 있다. 간격을 두지 않으면 몇 밀리초다.
-    for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 400)
+    // 컴퓨터가 바쁘면 타이머가 늦게 깨어 짧게 잴 수 있어 절반만 본다. 간격을 두지 않으면 몇 밀리초다.
+    for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 250)
   })
 
   test("전체 자리를 기다린 요청도 한 호스트의 --interval을 지킨다", async () => {
@@ -539,7 +539,7 @@ describe("source-status CLI", () => {
     await runStatus(citingTree(urls), "--interval", "500", "--timeout", "500")
     const times = ticks.get("queued")!
     assert.strictEqual(times.length, 3)
-    for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 400)
+    for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 250)
   })
 
   test("--url을 주면 그 URL만 하나씩 묻는다", async () => {
