@@ -61,6 +61,7 @@ Product Owner가 고른 답(2026-12-24):
   3. `dependabot[bot]`이 열었거나, 저장소 소유자가 열었고 본문에 `<!-- autopilot -->`만 있는 줄이 있다. Dependabot PR은 같은 브랜치 이름으로 전에 머지된 것이 없고, `chore: 되돌린 의존성`으로 시작하는 소유자의 이슈가 열려 있지 않아야 한다.
   4. 그 SHA의 `pull_request` 이벤트로 돈 `.github/workflows/ci.yml` 실행(이 저장소의 브랜치에서 온 것) 가운데 가장 최근 것이 성공했다. 도는 것도 "가장 최근"에 든다. 브랜치가 `dependabot/`로 시작하면 `Cloudflare Pages` 검사(app slug `cloudflare-workers-and-pages`)의 가장 최근 것도 성공했다.
 - 바꾼 파일은 보지 않는다. workflow 파일을 바꾸는 PR은 GitHub가 `GITHUB_TOKEN`의 머지를 거절할 수 있다. 그러면 그 PR만 소유자에게 넘긴다.
+- 스쿼시 커밋의 본문은 PR 본문을 그대로 넣지 않고 `CONTRIBUTING.md`의 스쿼시 커밋 절대로 만든다.
 - 머지한 뒤 main에서 `ci.yml`을 `workflow_dispatch`로 부르고, 브랜치를 지운다. 이 차례를 지킨다. 브랜치 삭제의 실패는 넘긴다.
 - 머지 직전과 다시 시도할 때마다 PR과 main의 head를 다시 읽고, main이 바뀌었으면 머지하지 않는다. 머지 호출이 실패했는데 이미 머지됐으면 이어서 한다. 405 같은 일시 실패는 짧게 세 번까지 한다.
 - 권한: `contents: write`, `pull-requests: write`, `actions: write`, `checks: read`, `issues: read`. checkout에는 `persist-credentials: false`를 준다.

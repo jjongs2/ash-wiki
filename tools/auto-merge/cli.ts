@@ -14,6 +14,9 @@ import { setTimeout as sleep } from "node:timers/promises"
 
 // 본문에서 한 줄을 다 쓸 때만 표식이다. 글 속에서 설명하는 것은 세지 않는다.
 const marker = /^<!-- autopilot -->\s*$/m
+// 스쿼시 커밋의 본문. `<!-- squash`와 `-->` 사이에 적는다(CONTRIBUTING.md의 스쿼시 커밋 절). 주지 않으면 GitHub가 PR
+// 본문을 통째로 넣는다.
+const squashBlock = /^<!-- squash\s*\n([\s\S]*?)^-->\s*$/m
 const humanLabel = "ready-for-human"
 const dependabot = "dependabot[bot]"
 const ciPath = ".github/workflows/ci.yml"
@@ -36,6 +39,11 @@ interface PullRequest {
   labels: { name: string }[]
   head: { ref: string; sha: string; repo: { full_name: string } | null }
   base: { ref: string; sha: string }
+}
+
+interface Commit {
+  author: { login: string } | null
+  commit: { message: string }
 }
 
 interface Run {
@@ -70,6 +78,25 @@ function pullRefusal(pull: PullRequest, repo: string): string | undefined {
   if (pull.user.login !== repo.split("/")[0])
     return "PR을 연 사람이 저장소 소유자도 Dependabot도 아니다"
   if (!marker.test(pull.body ?? "")) return "자율 유지보수의 표식이 없다"
+}
+
+// 사람이 머지할 때 쓰던 꼴이다. Dependabot PR은 Dependabot의 커밋 메시지를, 나머지는 `Closes` 줄과 squash 블록을
+// 쓰고, 브랜치의 커밋이 적은 공동 작성자를 끝에 단다.
+function squashMessage(pull: PullRequest, commits: Commit[]): string {
+  const messages = commits.map(({ commit }) => commit.message.replaceAll("\r\n", "\n"))
+  const text = (pull.body ?? "").replaceAll("\r\n", "\n")
+  const bumped = commits.findIndex(({ author }) => author?.login === dependabot)
+  const body =
+    pull.user.login === dependabot
+      ? (messages[bumped] ?? "").split("\n").slice(1).join("\n").trim()
+      : [text.match(/^Closes #\d+.*$/m)?.[0], text.match(squashBlock)?.[1].trim()]
+          .filter(Boolean)
+          .join("\n\n")
+  const authors = new Map<string, string>()
+  for (const [, name, email] of messages.join("\n").matchAll(/^co-authored-by: *(.+?) *<(.+)>$/gim))
+    if (!authors.has(email)) authors.set(email, `Co-authored-by: ${name} <${email}>`)
+  const trailers = [...authors.values()].join("\n")
+  return [body, body && trailers && "---------", trailers].filter(Boolean).join("\n\n")
 }
 
 function latestCiRun(runs: Run[], sha: string, events: string[]): Run | undefined {
@@ -190,7 +217,11 @@ function refusalOf(pull: PullRequest): string | undefined {
 
 // 부를 때마다 직전에 PR을 다시 읽어 그대로인지 본다. 머지 호출이 실패해도 머지됐을 수 있다.
 // sha를 넘기므로 다시 해도 다른 커밋은 머지되지 않는다.
-async function merge({ number, head: { sha } }: PullRequest, main: string): Promise<boolean> {
+async function merge(
+  { number, head: { sha } }: PullRequest,
+  main: string,
+  commit_message: string,
+): Promise<boolean> {
   for (let attempt = 1; ; attempt++) {
     const now = readPull(number)
     if (attempt > 1 && now.merged) return true
@@ -206,7 +237,11 @@ async function merge({ number, head: { sha } }: PullRequest, main: string): Prom
       return false
     }
     try {
-      gh("PUT", `${api}/pulls/${number}/merge`, { merge_method: "squash", sha })
+      gh("PUT", `${api}/pulls/${number}/merge`, {
+        merge_method: "squash",
+        sha,
+        commit_message,
+      })
       return true
     } catch (error) {
       console.log(`머지 호출이 실패했다 (${attempt}/${attempts}): ${(error as Error).message}`)
@@ -243,6 +278,7 @@ async function sweep(): Promise<boolean> {
 
   for (const { number } of queue) {
     let pull: PullRequest
+    let message: string
     try {
       pull = readPull(number)
       const refusal = refusalOf(pull)
@@ -250,13 +286,14 @@ async function sweep(): Promise<boolean> {
         console.log(`#${number} 머지하지 않는다: ${refusal}`)
         continue
       }
+      message = squashMessage(pull, pages<Commit>(`${api}/pulls/${number}/commits`))
     } catch (error) {
       // 하나를 읽지 못해도 나머지는 본다.
       console.log(`#${number} 읽지 못해 머지하지 않는다: ${(error as Error).message}`)
       process.exitCode = 1
       continue
     }
-    if (!(await merge(pull, head))) continue
+    if (!(await merge(pull, head, message))) continue
     console.log(`#${number} 머지했다`)
     callCi()
     const branch = pull.head.ref.split("/").map(encodeURIComponent).join("/")
