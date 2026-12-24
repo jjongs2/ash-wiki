@@ -13,5 +13,5 @@
 
 ## 정해진 것
 
-- 자율 유지보수는 [dispatcher.md](dispatcher.md)(진행 세션)와 [autopilot.md](autopilot.md)(작업 세션)를 따른다.
+- 자율 유지보수는 `workforce` 플러그인의 `autopilot` 스킬(공통 규칙)과 [autopilot.md](autopilot.md)(이 저장소의 규칙)를 따른다.
 - 커밋, PR, 이슈의 꼴은 [CONTRIBUTING.md](../CONTRIBUTING.md)를 따른다.
