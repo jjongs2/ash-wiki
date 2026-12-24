@@ -184,8 +184,8 @@ function main(): number {
   }
   console.log(`실패 ${report.failures.length}건`)
   for (const line of report.failures) console.log(`- ${line}`)
-  section("열지 못한 곳", report.unopened, "(PR 본문에 적는다)")
-  section("얕아서 놓쳤을 수 있는 피드", report.shallow, "(PR 본문에 적는다)")
+  section("열지 못한 곳", report.unopened, "(실행 기록에 적는다)")
+  section("얕아서 놓쳤을 수 있는 피드", report.shallow, "(실행 기록에 적는다)")
   section("비고와 다른 접속 결과", report.differs, "(실행 환경 탓이 아니면 그 줄을 고친다)")
   section("피드나 뉴스룸이 열린 검색 질의 줄", report.direct, "(찾는 법을 옮긴다)")
   section("목록에 없는 이름", report.unknown, "(매체 목록의 이름과 다르게 적었는지 본다)")

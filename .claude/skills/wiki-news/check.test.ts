@@ -4,7 +4,7 @@ import { parseWeeklyNews } from "../../../plugins/weekly-news/index"
 import {
   addedOutlets,
   checkIssues,
-  checkPrBody,
+  checkRecord,
   checkRemoved,
   outletNames,
   removedOutlets,
@@ -276,7 +276,7 @@ describe("분포 줄", () => {
   })
 })
 
-describe("PR 본문", () => {
+describe("실행 기록", () => {
   const table = (rows: string[]) =>
     ["| 매체 | 구역 |", "| --- | --- |", ...rows.map((r) => `| ${r} | 기타 |`)].join("\n")
   const outletsMd = (listed: string[], rejected: string[]) =>
@@ -338,9 +338,9 @@ describe("PR 본문", () => {
       "  - 36Kr: 검색 질의 `https://news.google.com/rss/search?q=36kr+after:2026-09-01`, 2026-10-14 확인, 매체 목록",
       "  - Valeo, 받지 않은 후보",
     ].join("\n")
-    assert.deepStrictEqual(checkPrBody(body, added), [
-      "PR 본문: 36Kr의 최근 3개월 건수가 없다(매체 목록이나 받지 않은 후보 표에 더한 줄)",
-      "PR 본문: Valeo의 최근 3개월 건수가 없다(매체 목록이나 받지 않은 후보 표에 더한 줄)",
+    assert.deepStrictEqual(checkRecord(body, added), [
+      "실행 기록: 36Kr의 최근 3개월 건수가 없다(매체 목록이나 받지 않은 후보 표에 더한 줄)",
+      "실행 기록: Valeo의 최근 3개월 건수가 없다(매체 목록이나 받지 않은 후보 표에 더한 줄)",
     ])
   })
 
@@ -350,9 +350,9 @@ describe("PR 본문", () => {
       "- 받지 않은 후보 표에 더한 2곳: Texas Instruments, LG Electronics",
       "| aiMotive | 5 / 2 | 뉴스룸 |",
     ].join("\n")
-    assert.deepStrictEqual(checkPrBody(body, added), [
-      "PR 본문: Texas Instruments의 최근 3개월 건수가 없다(매체 목록이나 받지 않은 후보 표에 더한 줄)",
-      "PR 본문: LG Electronics의 최근 3개월 건수가 없다(매체 목록이나 받지 않은 후보 표에 더한 줄)",
+    assert.deepStrictEqual(checkRecord(body, added), [
+      "실행 기록: Texas Instruments의 최근 3개월 건수가 없다(매체 목록이나 받지 않은 후보 표에 더한 줄)",
+      "실행 기록: LG Electronics의 최근 3개월 건수가 없다(매체 목록이나 받지 않은 후보 표에 더한 줄)",
     ])
   })
 
@@ -366,8 +366,8 @@ describe("PR 본문", () => {
       "- Baz는 로컬에서 2026-07-14\\~10-13로 질의를 돌렸다.",
     ].join("\n")
     assert.deepStrictEqual(
-      checkPrBody(body, added).map((f) => f.split("의 최근")[0]),
-      ["PR 본문: 코렌스", "PR 본문: Foo", "PR 본문: Bar", "PR 본문: Baz"],
+      checkRecord(body, added).map((f) => f.split("의 최근")[0]),
+      ["실행 기록: 코렌스", "실행 기록: Foo", "실행 기록: Bar", "실행 기록: Baz"],
     )
   })
 
@@ -383,8 +383,8 @@ describe("PR 본문", () => {
       "- EE Times Japan 피드 확인",
     ].join("\n")
     assert.deepStrictEqual(checkRemoved(body, removed, names), [
-      "PR 본문에 매체 목록에서 지운 줄이 없다: Kvaser",
-      "PR 본문에 매체 목록에서 지운 줄이 없다: EE Times",
+      "실행 기록에 매체 목록에서 지운 줄이 없다: Kvaser",
+      "실행 기록에 매체 목록에서 지운 줄이 없다: EE Times",
     ])
   })
 })

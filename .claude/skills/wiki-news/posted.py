@@ -134,7 +134,7 @@ def main(argv):
         print(f"{week}: 게시일(API가 실패하면 접수일)이 이 주인 캠페인 {len(by_week[week])}건")
         for line in by_week[week]:
             print(line)
-    print(f"\n게시일 API 실패 {len(failed)}건(PR 본문의 열지 못한 곳에 오른다)")
+    print(f"\n게시일 API 실패 {len(failed)}건(실행 기록의 열지 못한 곳에 오른다)")
     for line in failed:
         print(f"- {line}")
 
