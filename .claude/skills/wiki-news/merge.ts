@@ -229,7 +229,7 @@ const cell = (text: string) =>
     .replace(/(?<!\\)~/g, "\\~")
     .trim()
 
-// 원문이 열리지 않아 뺀 후보의 이유 머리(SKILL.md 4. 고르기). 9단계가 PR 본문의 열지 못한 곳에 적는다.
+// 원문이 열리지 않아 뺀 후보의 이유 머리(SKILL.md 4. 고르기). 9단계가 실행 기록의 열지 못한 곳에 적는다.
 const UNOPENED = "열리지 않음"
 // 기간으로 뺀 후보의 이유 머리(SKILL.md 4. 고르기). 늦게 찾은 놓침이 센다.
 const PERIOD = "기간"
@@ -788,10 +788,10 @@ function table(folder: string, weeks: string[]): number {
     published,
   )
   console.log(markdown)
-  console.error(`\n${UNOPENED}으로 뺀 후보 ${unopened.length}건(PR 본문의 열지 못한 곳에 적는다)`)
+  console.error(`\n${UNOPENED}으로 뺀 후보 ${unopened.length}건(실행 기록의 열지 못한 곳에 적는다)`)
   for (const line of unopened) console.error(`- ${line}`)
   console.error(
-    `\n독립 보도 수를 세지 못한 판 ${coverageFailed.length}건(PR 본문의 열지 못한 곳에 적는다)`,
+    `\n독립 보도 수를 세지 못한 판 ${coverageFailed.length}건(실행 기록의 열지 못한 곳에 적는다)`,
   )
   for (const line of coverageFailed) console.error(`- ${line}`)
   if (missing.length)

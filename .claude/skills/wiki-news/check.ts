@@ -3,10 +3,10 @@
 // 1이다. 규칙은 SKILL.md 7단계, docs/weekly-news.md, outlets.md의 열 절에 있다. PR 전 확인에 넣지 않는 것은 규칙이
 // 생기기 전의 지난 호가 소급해 실패하기 때문이다. 한국어 제목이 있을 자리(koreanTitlePresence)는 PR 전
 // 확인의 콘텐츠 테스트도 보지만, 그 테스트는 규칙이 생긴 주차부터의 호만 보므로 소급 조사의 호는 여기서 잡는다.
-// 이전 호 링크의 꼴과 앵커(priorLinkProblems)도 같다. --pr은 PR 본문이 매체 목록에 더한 줄의 건수와 지운 줄을
+// 이전 호 링크의 꼴과 앵커(priorLinkProblems)도 같다. --record는 실행 기록이 매체 목록에 더한 줄의 건수와 지운 줄을
 // 적었는지 본다(SKILL.md 9. PR).
 // 사용: npx tsx .claude/skills/wiki-news/check.ts <주차나 달>...
-//       npx tsx .claude/skills/wiki-news/check.ts --pr <본문 파일> [--base <ref>]
+//       npx tsx .claude/skills/wiki-news/check.ts --record <기록 파일> [--base <ref>]
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -331,7 +331,7 @@ export function removedOutlets(before: string, after: string): string[] {
 }
 
 /**
- * 지운 매체마다 PR 본문에 그 이름이 있는가. 이유는 그 줄에 함께 적는다(SKILL.md 9. PR). 그 이름을 품은 더 긴
+ * 지운 매체마다 실행 기록에 그 이름이 있는가. 이유는 그 줄에 함께 적는다(SKILL.md 9. PR). 그 이름을 품은 더 긴
  * 매체 이름(`EE Times Japan`의 `EE Times`)은 지우고 찾는다.
  */
 export function checkRemoved(body: string, removed: string[], names: string[]): string[] {
@@ -341,7 +341,7 @@ export function checkRemoved(body: string, removed: string[], names: string[]): 
       const text = longer.reduce((t, other) => t.split(other).join(" "), body)
       return !text.includes(name)
     })
-    .map((name) => `PR 본문에 매체 목록에서 지운 줄이 없다: ${name}`)
+    .map((name) => `실행 기록에 매체 목록에서 지운 줄이 없다: ${name}`)
 }
 
 /**
@@ -389,14 +389,14 @@ function hasCount(text: string): boolean {
   )
 }
 
-/** 더한 매체마다, PR 본문의 어느 줄에 그 이름과 그 뒤의 건수(숫자)가 있는가. */
-export function checkPrBody(body: string, added: string[]): string[] {
+/** 더한 매체마다, 실행 기록의 어느 줄에 그 이름과 그 뒤의 건수(숫자)가 있는가. */
+export function checkRecord(body: string, added: string[]): string[] {
   const lines = body.split("\n")
   return added
     .filter((name) => !lines.some((line) => shareOf(line, name, added).some(hasCount)))
     .map(
       (name) =>
-        `PR 본문: ${name}의 최근 3개월 건수가 없다(매체 목록이나 받지 않은 후보 표에 더한 줄)`,
+        `실행 기록: ${name}의 최근 3개월 건수가 없다(매체 목록이나 받지 않은 후보 표에 더한 줄)`,
     )
 }
 
@@ -436,18 +436,18 @@ function readPages(): Page[] {
 function main(): number {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { pr: { type: "string" }, base: { type: "string", default: "origin/main" } },
+    options: { record: { type: "string" }, base: { type: "string", default: "origin/main" } },
   })
   const after = fs.readFileSync(path.join(root, OUTLETS), "utf8")
 
-  if (values.pr) {
+  if (values.record) {
     const base = git(["merge-base", values.base!, "HEAD"]).trim()
     const before = git(["show", `${base}:${OUTLETS}`])
     const added = addedOutlets(before, after)
     const removed = removedOutlets(before, after)
-    const body = fs.readFileSync(path.resolve(values.pr), "utf8")
+    const body = fs.readFileSync(path.resolve(values.record), "utf8")
     const names = [...outletNames(before).listed, ...outletNames(after).listed]
-    const failures = [...checkPrBody(body, added), ...checkRemoved(body, removed, names)]
+    const failures = [...checkRecord(body, added), ...checkRemoved(body, removed, names)]
     console.log(`더한 매체 ${added.length}곳${added.length ? `: ${added.join(", ")}` : ""}`)
     console.log(`지운 매체 ${removed.length}곳${removed.length ? `: ${removed.join(", ")}` : ""}`)
     for (const failure of failures) console.log(`실패: ${failure}`)
@@ -455,7 +455,7 @@ function main(): number {
   }
 
   if (positionals.length === 0) {
-    console.error("사용: check.ts <주차나 달>... | check.ts --pr <본문 파일> [--base <ref>]")
+    console.error("사용: check.ts <주차나 달>... | check.ts --record <기록 파일> [--base <ref>]")
     return 2
   }
   const issues = readIssues()
