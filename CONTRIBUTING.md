@@ -50,7 +50,7 @@ PR-body 스킬(`mattpocock-skills:pr`)의 꼴로 씁니다. 저장소는 두 가
 1. PR을 올리기 전에 `/mattpocock-skills:code-review`로 두 축(Standards, Spec)을 리뷰하고 반영합니다. 플러그인 없이 스킬만 깐 루틴 환경에서는 Skill 목록의 `code-review` 가운데 설명에 `along two axes`가 있는 것이 같은 스킬입니다.
 2. 이 리뷰에는 기준 커밋 `origin/main`과 스펙을 넘깁니다. 스펙은 PR이 닫을 이슈, 없으면 그 흐름의 스킬 문서입니다. 둘 다 없으면 스펙이 없다고 넘겨 Spec 축을 건너뜁니다. 넘기지 않으면 스킬이 묻고, 사람이 없는 흐름은 거기서 멈춥니다.
 3. 반영한 뒤 PR 전 확인을 다시 통과시킵니다. 위키 콘텐츠를 고친 PR은 [위키 검증의 검토](docs/wiki-verification.md#검토) 절이 정한 차례와 반영 뒤 단계를 따릅니다.
-4. 머지는 사람이 합니다. 소유자가 저장소 변수 `AUTO_MERGE`를 켜 두었을 때 [자율 유지보수](.workforce/autopilot.md)와 Dependabot이 올린 PR만 예외로, 검사를 통과하면 [`auto-merge.yml`](.github/workflows/auto-merge.yml)이 머지합니다. 머지 조건, 검사기, 에이전트의 지시 파일을 바꾸는 PR은 이 예외에 들지 않습니다. 파일 목록은 [`tools/auto-merge/cli.ts`](tools/auto-merge/cli.ts)에 있습니다. 자동으로 머지된 의존성을 직접 되돌릴 때는 `chore: 되돌린 의존성(<패키지와 버전>)` 이슈를 함께 엽니다. 이슈가 열려 있는 동안 Dependabot PR은 자동으로 머지되지 않습니다.
+4. 머지는 사람이 합니다. 소유자가 저장소 변수 `AUTO_MERGE`를 켜 두었을 때 [자율 유지보수](.workforce/autopilot.md)와 Dependabot이 올린 PR만 예외로, 검사를 통과하면 [`auto-merge.yml`](.github/workflows/auto-merge.yml)이 머지합니다. 바꾼 파일의 종류는 가리지 않습니다. 자동으로 머지하지 않을 PR에는 `ready-for-human` 라벨을 붙입니다. 자동으로 머지된 의존성을 직접 되돌릴 때는 `chore: 되돌린 의존성(<패키지와 버전>)` 이슈를 함께 엽니다. 이슈가 열려 있는 동안 Dependabot PR은 자동으로 머지되지 않습니다.
 
 **두 축 리뷰를 걸지 않는 곳**: 조사 기록 PR은 [하네스 조사의 머지까지](docs/research/README.md#머지까지) 절의 사실 확인 에이전트가 이 리뷰를 대신합니다. Dependabot PR은 리뷰 없이 CI만 돕니다.
 

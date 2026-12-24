@@ -26,8 +26,6 @@ const runsRead = (ref: string) =>
   `GET ${api}/actions/workflows/ci.yml/runs?head_sha=${ref}&per_page=100`
 const checksRead = (ref: string) =>
   `GET ${api}/commits/${ref}/check-runs?check_name=Cloudflare%20Pages&filter=all&per_page=100`
-const filesRead = (page: number) => `GET ${api}/pulls/7/files?per_page=100&page=${page}`
-const packageRead = (ref: string) => `GET ${api}/contents/package.json?ref=${ref}`
 const closedRead = `GET ${api}/pulls?state=closed&head=jjongs2:dependabot/npm_and_yarn/ws-8.23.0&per_page=100&page=1`
 const issuesRead = `GET ${api}/issues?state=open&creator=jjongs2&per_page=100&page=1`
 const mainRead = `GET ${api}/git/ref/heads/main`
@@ -44,7 +42,6 @@ const pull = (changes: object = {}) => ({
   merged: false,
   mergeable: true,
   body: "본문\n\n<!-- autopilot -->",
-  changed_files: 1,
   title: "content: $(id) `id` ${{ github.token }}",
   user: { login: "jjongs2" },
   labels: [],
@@ -81,13 +78,6 @@ const preview = (changes: object = {}) => ({
 })
 const checks = (...list: object[]) => [{ body: { total_count: list.length, check_runs: list } }]
 
-const file = (filename: string, previous_filename?: string) => ({
-  filename,
-  previous_filename,
-  status: previous_filename ? "renamed" : "modified",
-})
-const many = (count: number) => Array.from({ length: count }, (_, i) => file(`content/${i}.md`))
-
 // 조건이 모두 맞는 PR. 시험마다 어긋날 것만 덮어쓴다.
 const ready = (changes: object = {}): Record<string, Answer[]> => ({
   [mainRead]: [{ body: { object: { sha: mainSha } } }],
@@ -97,7 +87,6 @@ const ready = (changes: object = {}): Record<string, Answer[]> => ({
   [pullList]: [{ body: [pull(changes)] }],
   [pullRead]: [{ body: pull(changes) }],
   [runsRead(sha)]: runs(ciRun()),
-  [filesRead(1)]: [{ body: [file("content/a.md")] }],
   [mergeCall]: [{ body: { merged: true } }],
   [dispatchCall]: [{}],
   [deleteCall("content/news")]: [{}],
@@ -246,130 +235,9 @@ describe("머지 조건", { concurrency: true }, () => {
     test(`4. Dependabot 미리보기: ${name}`, () =>
       refuses({ ...dependabotReady(), [checksRead(sha)]: answer }, /Cloudflare Pages 검사/))
 
-  const blocked = [
-    "CLAUDE.md",
-    "content/deep/CLAUDE.md",
-    "a/AGENTS.md",
-    ".mcp.json",
-    "a/.mcp.json",
-    ".claude/settings.json",
-    ".claude/skills/wiki-news/SKILL.md",
-    "a/.claude/skills/wiki-news/outlets.md",
-    ".claude",
-    ".github/workflows/ci.yml",
-    ".workforce/autopilot.md",
-    "docs/agents/domain.md",
-    "tools/auto-merge/cli.ts",
-    "tools/check-content/cli.ts",
-    "tools/check-new/x.ts",
-    "CONTRIBUTING.md",
-    "ticket-runner.json",
-    "CLAUDE.local.md",
-    "content/deep/CLAUDE.local.md",
-    ".node-version",
-    ".npmrc",
-    ".prettierignore",
-    ".prettierrc",
-    "tsconfig.json",
-    "tools/repo.ts",
-    "tools/edition-status/cli.ts",
-    "tools/edition-status/coverage.ts",
-  ]
-  for (const name of blocked)
-    test(`5. 막는 파일 ${name}은 사람에게 남긴다`, () =>
-      refuses({ ...ready(), [filesRead(1)]: [{ body: [file(name)] }] }, /사람이 머지할 파일/))
-
-  test("5. 옛 이름이 막는 파일이면 머지하지 않는다", () => {
-    const renamed = file("docs/moved.md", "docs/agents/domain.md")
-    refuses({ ...ready(), [filesRead(1)]: [{ body: [renamed] }] }, /사람이 머지할 파일/)
-  })
-
-  test("5. 소식 매체 목록과 막는 이름을 닮은 파일은 된다", () => {
-    const names = [
-      ".claude/skills/wiki-news/outlets.md",
-      "content/package.json.md",
-      "tools/check.ts",
-      "tools/checks/a.ts",
-      "docs/CONTRIBUTING.md",
-      "tools/edition-status/issues.ts",
-      "plugins/graph/package.json",
-    ]
-    merges({
-      ...ready({ changed_files: names.length }),
-      [filesRead(1)]: [{ body: names.map((name) => file(name)) }],
-    })
-  })
-
-  const manifest = {
-    name: "wiki",
-    scripts: { check: "npm test" },
-    dependencies: { ws: "^8.22.0", diff: "~9.0.0" },
-    devDependencies: { tsx: ">=4.21.0 <5" },
-  }
-  const contents = (json: object) => [
-    { body: { content: Buffer.from(JSON.stringify(json)).toString("base64") } },
-  ]
-  const changingPackage = (after: object, author = "jjongs2"): Record<string, Answer[]> => ({
-    ...ready({ user: { login: author } }),
-    [filesRead(1)]: [{ body: [file("package.json")] }],
-    [`GET ${api}/pulls?state=closed&head=jjongs2:content/news&per_page=100&page=1`]: [{ body: [] }],
-    [packageRead(baseSha)]: contents(manifest),
-    [packageRead(sha)]: contents(after),
-  })
-  const withDependencies = (dependencies: object) => ({ ...manifest, dependencies })
-
-  for (const author of ["jjongs2", "dependabot[bot]"]) {
-    test(`5. ${author}의 PR에서 버전 값만 바뀐 package.json은 머지한다`, () => {
-      const values = ["^8.23.0", "~8.0.0", ">=8.1.0 || ^9.0.0-rc.1", "8.0.0 - 9.0.0", "8.23.0"]
-      for (const ws of values)
-        merges(
-          changingPackage(
-            {
-              devDependencies: manifest.devDependencies,
-              dependencies: { diff: "~9.0.0", ws },
-              scripts: manifest.scripts,
-              name: "wiki",
-            },
-            author,
-          ),
-        )
-    })
-    test(`5. ${author}의 PR에서 scripts를 바꾸면 사람에게 남긴다`, () =>
-      refuses(
-        changingPackage({ ...manifest, scripts: { check: "true" } }, author),
-        /사람이 머지할 파일이 있다: "package.json"/,
-      ))
-  }
-
-  const refused: [string, object][] = [
-    ["git", withDependencies({ ws: "git+https://example.com/ws.git", diff: "~9.0.0" })],
-    ["GitHub 약식", withDependencies({ ws: "other/ws", diff: "~9.0.0" })],
-    ["file", withDependencies({ ws: "file:./ws", diff: "~9.0.0" })],
-    ["npm alias", withDependencies({ ws: "npm:other@1.0.0", diff: "~9.0.0" })],
-    ["URL", withDependencies({ ws: "https://example.com/ws.tgz", diff: "~9.0.0" })],
-    ["dist-tag", withDependencies({ ws: "latest", diff: "~9.0.0" })],
-    ["이름 추가", withDependencies({ ...manifest.dependencies, evil: "1.0.0" })],
-    ["이름 삭제", withDependencies({ ws: "^8.22.0" })],
-    ["이름 바꿈", withDependencies({ wss: "^8.22.0", diff: "~9.0.0" })],
-    ["절 삭제", { ...manifest, devDependencies: undefined }],
-    ["다른 키 추가", { ...manifest, overrides: { ws: "1.0.0" } }],
-  ]
-  for (const [name, after] of refused)
-    test(`5. package.json: ${name}은 막는다`, () =>
-      refuses(changingPackage(after), /사람이 머지할 파일/))
-
-  test("5. package.json의 이름을 바꾸거나 파일 종류를 바꾸면 막는다", () => {
-    for (const entry of [
-      file("old.json", "package.json"),
-      { ...file("package.json"), status: "changed" },
-    ])
-      refuses({ ...ready(), [filesRead(1)]: [{ body: [entry] }] }, /사람이 머지할 파일/)
-  })
-
-  test("5. package.json 내용을 읽지 못하면 머지하지 않는다", () => {
-    const routes = changingPackage(manifest)
-    routes[packageRead(sha)] = [{ error: "gh: Not Found (HTTP 404)" }]
-    refuses(routes, /HTTP 404/, 1)
+  test("바꾼 파일의 종류를 가리지 않는다", () => {
+    const result = merges(ready())
+    assert.ok(!result.calls.some((call) => call.includes("/files") || call.includes("/contents")))
   })
 
   test("머지 직전에 다시 읽어 조건이 어긋났으면 머지하지 않고 0으로 끝낸다", () => {
@@ -380,31 +248,6 @@ describe("머지 조건", { concurrency: true }, () => {
       [{ state: "closed" }, /열린 PR이 아니다/],
     ] as const)
       refuses({ ...ready(), [pullRead]: [{ body: pull() }, { body: pull(changes) }] }, reason)
-  })
-
-  test("5. 100개를 넘으면 페이지를 넘겨 뒤쪽의 막는 파일을 찾는다", () => {
-    refuses(
-      {
-        ...ready({ changed_files: 101 }),
-        [filesRead(1)]: [{ body: many(100) }],
-        [filesRead(2)]: [{ body: [file("CLAUDE.md")] }],
-      },
-      /사람이 머지할 파일이 있다: "CLAUDE.md"/,
-    )
-  })
-
-  test("5. 100개를 넘어도 모두 받고 막는 파일이 없으면 머지한다", () => {
-    // patch가 실린 응답은 1MB를 넘는다.
-    const big = many(100).map((f) => ({ ...f, patch: "+".repeat(20_000) }))
-    merges({
-      ...ready({ changed_files: 101 }),
-      [filesRead(1)]: [{ body: big }],
-      [filesRead(2)]: [{ body: [file("content/last.md")] }],
-    })
-  })
-
-  test("5. 받은 파일 수가 changed_files와 다르면 머지하지 않는다", () => {
-    refuses(ready({ changed_files: 2 }), /changed_files 2와 다르다/)
   })
 })
 
@@ -419,7 +262,6 @@ describe("읽기 실패", { concurrency: true }, () => {
     runsRead(sha),
     checksRead(sha),
     closedRead,
-    filesRead(1),
   ]
   for (const read of reads)
     test(`${read}을 읽지 못하면 머지하지 않고 실패한다`, () =>
@@ -509,7 +351,6 @@ describe("main의 상태", { concurrency: true }, () => {
     ...ready(),
     [pullList]: [{ body: [pull(), pull(fix)] }],
     [`GET ${api}/pulls/9`]: [{ body: pull(fix) }],
-    [`GET ${api}/pulls/9/files?per_page=100&page=1`]: [{ body: [file("content/a.md")] }],
     [`PUT ${api}/pulls/9/merge`]: [{}],
     [deleteCall("fix/autopilot-revert")]: [{}],
   })
@@ -642,7 +483,6 @@ describe("main의 상태", { concurrency: true }, () => {
       [pullList]: [{ body: [pull(), pull(next)] }],
       [`GET ${api}/pulls/8`]: [{ body: pull(next) }],
       [runsRead(baseSha)]: runs(ciRun({ head_sha: baseSha })),
-      [`GET ${api}/pulls/8/files?per_page=100&page=1`]: [{ body: [file("content/a.md")] }],
       [`PUT ${api}/pulls/8/merge`]: [{}],
       [deleteCall("content/next")]: [{}],
     })

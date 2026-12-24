@@ -14,13 +14,11 @@ Product Owner가 고른 답(2026-12-24):
 
 > study-platform은 라벨 방식 철회했어 (2026-12-24, 첫 구현을 보고한 뒤)
 
+> 머지 종류와 관계없이 전면 허용 (2026-12-24, 켠 뒤)
+
 ## 달라진 점
 
-"검사 통과하면 모두 자동"에서 아래를 뺐다. 세션이 머지 조건과 제 지시를 스스로 바꾸는 것을 막으려는 것이다. PR 설명의 맨 위에서 Product Owner에게 알리고, 이 PR의 머지로 답을 받는다.
-
-- 규칙과 검사를 바꾸는 PR. 목록은 [머지 조건](#머지-조건auto-mergeyml)의 5다.
-- Dependabot의 GitHub Actions 업데이트. `.github/`를 바꾼다.
-- 되돌린 의존성 업데이트가 다시 열린 것.
+처음에는 규칙과 검사를 바꾸는 PR과 GitHub Actions 업데이트를 사람에게 남겼고, 위의 말을 듣고 없앴다. 지금 자동으로 머지하지 않는 것은 상태로만 가린다: 초안, `ready-for-human`, 표식이 없는 소유자의 PR, 되돌린 의존성.
 
 처음에는 세션이 `자동 병합` 라벨을 붙이는 방식으로 만들었다. 위의 말을 듣고, 소유자의 다른 저장소처럼 사람만 켜는 저장소 변수로 바꿨다. 라벨은 세션이 스스로 머지를 승인하는 셈이라 권한 검사에 막힌다.
 
@@ -46,7 +44,7 @@ Product Owner가 고른 답(2026-12-24):
 
 ## 머지 조건(auto-merge.yml)
 
-기본 브랜치의 workflow와 스크립트만 돈다. PR의 코드는 받지도 실행하지도 않고, 의존성을 설치하지 않으며 캐시를 쓰지 않는다. 그래서 PR 하나가 자기 머지 조건을 고칠 수 없다.
+기본 브랜치의 workflow와 스크립트만 돈다. PR의 코드는 받지도 실행하지도 않고, 의존성을 설치하지 않으며 캐시를 쓰지 않는다. 그래서 PR이 자기 머지에 쓰일 조건을 고칠 수는 없다. 머지된 다음 실행부터는 바뀐 조건이 쓰인다.
 
 이것은 실수를 막는 장치이지, 넘어간 세션을 가두는 경계가 아니다. 세션은 소유자의 계정으로 움직이므로 브랜치에 workflow를 push해 쓰기 토큰을 얻을 수 있다. 검사 도구를 간접으로 바꾸는 파일(`package-lock.json`, `patches/`)도 평소 유지보수에 필요해 막지 않는다. 이 구멍은 지금도 있고, 닫으려면 세션에 권한이 좁은 계정을 따로 주어야 한다. Product Owner에게 알린다.
 
@@ -62,10 +60,7 @@ Product Owner가 고른 답(2026-12-24):
   2. `ready-for-human` 라벨이 없다.
   3. `dependabot[bot]`이 열었거나, 저장소 소유자가 열었고 본문에 `<!-- autopilot -->`만 있는 줄이 있다. Dependabot PR은 같은 브랜치 이름으로 전에 머지된 것이 없고, `chore: 되돌린 의존성`으로 시작하는 소유자의 이슈가 열려 있지 않아야 한다.
   4. 그 SHA의 `pull_request` 이벤트로 돈 `.github/workflows/ci.yml` 실행(이 저장소의 브랜치에서 온 것) 가운데 가장 최근 것이 성공했다. 도는 것도 "가장 최근"에 든다. 브랜치가 `dependabot/`로 시작하면 `Cloudflare Pages` 검사(app slug `cloudflare-workers-and-pages`)의 가장 최근 것도 성공했다.
-  5. 바꾼 파일(옛 이름 포함)에 사람이 머지할 파일이 없고, 받은 파일 수가 PR의 `changed_files`와 같다.
-     - 어느 깊이든 `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `.mcp.json`, `.claude/` 아래. 저장소 루트의 `.claude/skills/wiki-news/outlets.md`만 된다.
-     - `.github/`, `.workforce/`, `docs/agents/`, `tools/auto-merge/`, `tools/check-`로 시작하는 폴더, `CONTRIBUTING.md`, `ticket-runner.json`, 그리고 검사가 쓰는 설정과 도구(`tsconfig.json`, `.prettierignore`, `.prettierrc`, `.npmrc`, `.node-version`, `tools/repo.ts`, `tools/edition-status/cli.ts`와 `coverage.ts`)
-     - `package.json`. 의존성의 버전 값만 바뀌었으면 된다. 되돌리는 PR도 자동으로 머지돼야 하고, 검사 목록을 비우는 것은 막아야 한다.
+- 바꾼 파일은 보지 않는다. workflow 파일을 바꾸는 PR은 GitHub가 `GITHUB_TOKEN`의 머지를 거절할 수 있다. 그러면 그 PR만 소유자에게 넘긴다.
 - 머지한 뒤 main에서 `ci.yml`을 `workflow_dispatch`로 부르고, 브랜치를 지운다. 이 차례를 지킨다. 브랜치 삭제의 실패는 넘긴다.
 - 머지 직전과 다시 시도할 때마다 PR과 main의 head를 다시 읽고, main이 바뀌었으면 머지하지 않는다. 머지 호출이 실패했는데 이미 머지됐으면 이어서 한다. 405 같은 일시 실패는 짧게 세 번까지 한다.
 - 권한: `contents: write`, `pull-requests: write`, `actions: write`, `checks: read`, `issues: read`. checkout에는 `persist-credentials: false`를 준다.
@@ -97,10 +92,10 @@ Product Owner가 고른 답(2026-12-24):
 
 ## 완료 조건
 
-- [x] 머지 조건 다섯 개와 main의 상태가 하나씩 어긋난 경우와 모두 맞는 경우를 가짜 `gh`로 시험해, 맞을 때만 머지를 부른다. 시험은 `npm run check`에 든다.
-- [x] API 응답을 읽지 못하거나, 받은 파일 수가 `changed_files`와 다르면 머지하지 않는다(시험).
+- [x] 머지 조건 네 개와 main의 상태가 하나씩 어긋난 경우와 모두 맞는 경우를 가짜 `gh`로 시험해, 맞을 때만 머지를 부른다. 시험은 `npm run check`에 든다.
+- [x] API 응답을 읽지 못하면 머지하지 않는다(시험).
 - [x] 머지 응답을 잃은 경우, 브랜치가 이미 지워진 경우, 이미 머지된 PR로 다시 돌린 경우에 main의 CI가 불린다(시험).
-- [x] 100개가 넘는 파일의 뒤쪽에 막는 파일이 있어도 머지하지 않는다(시험).
+- [x] 바꾼 파일의 종류와 관계없이 머지한다(시험).
 - [x] 이벤트의 값이 셸에 들어가지 않는다.
 - [x] 저장소 변수가 꺼져 있으면 job이 돌지 않는다(workflow의 조건을 시험).
 - [x] `npm run check`가 통과한다.
