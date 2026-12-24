@@ -6,13 +6,13 @@ tags:
 verified: 2026-09-29
 ---
 
-[[autosar|AUTOSAR]]는 [[autosar-classic-platform|Classic Platform]]의 통신을 **시그널 기반 통신**(signal-based communication)이라 부르고, [[autosar-adaptive-platform|Adaptive Platform]]의 [[service-oriented-communication|서비스 지향 통신]]과 구분한다.[@autosar-cp-tps-systemtemplate-2025] [[autosar-com|AUTOSAR COM]]은 송신할 시그널을 I-PDU(Interaction Layer Protocol Data Unit)에 채워 넣고 받은 I-PDU에서 시그널을 꺼내, 사용자에게 시그널 단위의 데이터 인터페이스를 제공한다.[@autosar-cp-sws-com-2025] [[lin|LIN]]에서도 서로 다른 노드의 응용은 시그널 기반 통신으로 정보를 주고받는다.[@iso-17987-2-obp-2025]
+[[autosar|AUTOSAR]]는 [[autosar-classic-platform|Classic Platform]]의 통신을 **시그널 기반 통신**(signal-based communication)이라 부르고, [[autosar-adaptive-platform|Adaptive Platform]]의 [[service-oriented-communication|서비스 지향 통신]]과 구분한다.[@autosar-cp-tps-systemtemplate-2026] [[autosar-com|AUTOSAR COM]]은 송신할 시그널을 I-PDU(Interaction Layer Protocol Data Unit)에 채워 넣고 받은 I-PDU에서 시그널을 꺼내, 사용자에게 시그널 단위의 데이터 인터페이스를 제공한다.[@autosar-cp-sws-com-2026] [[lin|LIN]]에서도 서로 다른 노드의 응용은 시그널 기반 통신으로 정보를 주고받는다.[@iso-17987-2-obp-2025]
 
 Vector의 DBC 형식에서 시그널은 가장 작은 정보 단위이고, 메시지에 실려 버스로 전송된다.[@vector-an-ion-1-0521-2019]
 
 ## 통신 매트릭스
 
-AUTOSAR R25-11 [[autosar-methodology#System description|System Template]]은 어떤 시그널을 어느 프레임에 싣고 [[electronic-control-unit|ECU]]마다 무엇을 보내고 받는지를 System Configuration Description의 통신 매트릭스로 정하고, 이 기술을 입력으로 ECU 설정을 만든다. 통신 매트릭스는 프레임, 시그널, 타이밍을 담고, System Template은 [[gateway|게이트웨이]] 표도 기술한다.[@autosar-cp-tps-systemtemplate-2025]
+AUTOSAR R26-11 [[autosar-methodology#System description|System Template]]은 어떤 시그널을 어느 프레임에 싣고 [[electronic-control-unit|ECU]]마다 무엇을 보내고 받는지를 System Configuration Description의 통신 매트릭스로 정하고, 이 기술을 입력으로 ECU 설정을 만든다. 통신 매트릭스는 프레임, 시그널, 타이밍을 담고, System Template은 [[gateway|게이트웨이]] 표도 기술한다.[@autosar-cp-tps-systemtemplate-2026]
 
 Vector의 CANdb++ Admin은 통신 매트릭스를 설계하는 도구로, 통신 객체를 정의하고 송수신 관계를 정한다.[@vector-candb-admin-factsheet-2024]
 
@@ -28,12 +28,12 @@ Vector는 DBC 형식을 통신 데이터를 기술하는 사실상의 표준(de 
 
 ## 물리값 변환
 
-AUTOSAR Classic Platform R25-11의 System Template은 [[autosar-com#System Template과의 연결|ISignal]]의 네트워크 표현을 CompuMethod로 물리값과 잇도록 정한다. 이 CompuMethod는 ISignal이 나르는 SystemSignal의 물리 속성에 정하고, ISignal의 네트워크 표현은 이를 따로 정하지 않고 이어받는다. 이 CompuMethod에서 내부값은 ISignal이 버스에서 갖는 네트워크 표현의 값이다.[@autosar-cp-tps-systemtemplate-2025] `LINEAR` 범주의 CompuMethod는 내부값 $x$에 계수 $a$를 곱한 뒤 오프셋 $b$를 더해 물리값 $y = a\,x + b$를 얻는다.[@autosar-cp-tps-softwarecomponenttemplate-2025]
+AUTOSAR Classic Platform R26-11의 System Template은 [[autosar-com#System Template과의 연결|ISignal]]의 네트워크 표현을 CompuMethod로 물리값과 잇도록 정한다. 이 CompuMethod는 ISignal이 나르는 SystemSignal의 물리 속성에 정하고, ISignal의 네트워크 표현은 이를 따로 정하지 않고 이어받는다. 이 CompuMethod에서 내부값은 ISignal이 버스에서 갖는 네트워크 표현의 값이다.[@autosar-cp-tps-systemtemplate-2026] `LINEAR` 범주의 CompuMethod는 내부값 $x$에 계수 $a$를 곱한 뒤 오프셋 $b$를 더해 물리값 $y = a\,x + b$를 얻는다.[@autosar-cp-tps-softwarecomponenttemplate-2026]
 
 ## 송신과 수신 감시
 
-AUTOSAR COM은 I-PDU를 주기 송신, 이벤트 송신, 둘을 섞은 [[autosar-com#전송 속성과 전송 모드|전송 모드]]로 보내고, 수신 시그널이 정해진 시간 안에 오지 않으면 [[autosar-com#수신 notification과 감시|수신 데드라인 감시]]로 알아챈다.[@autosar-cp-sws-com-2025]
+AUTOSAR COM은 I-PDU를 주기 송신, 이벤트 송신, 둘을 섞은 [[autosar-com#전송 속성과 전송 모드|전송 모드]]로 보내고, 수신 시그널이 정해진 시간 안에 오지 않으면 [[autosar-com#수신 notification과 감시|수신 데드라인 감시]]로 알아챈다.[@autosar-cp-sws-com-2026]
 
 ## 서비스 지향 통신과의 차이
 
-시그널 기반 통신은 시그널과 송수신 관계를 시스템 구성에서 [[#통신 매트릭스|통신 매트릭스]]로 미리 정하지만[@autosar-cp-tps-systemtemplate-2025], AUTOSAR R25-11의 Communication Management 명세에 따르면 서비스 지향 통신은 통신 경로를 실행 중에 세울 수 있다.[@autosar-ap-sws-communicationmanagement-2025]
+시그널 기반 통신은 시그널과 송수신 관계를 시스템 구성에서 [[#통신 매트릭스|통신 매트릭스]]로 미리 정하지만[@autosar-cp-tps-systemtemplate-2026], 서비스 지향 통신은 통신 경로를 실행 중에 세울 수 있다.[@autosar-ap-sws-communicationmanagement-2026]

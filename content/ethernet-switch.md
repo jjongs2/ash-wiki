@@ -49,13 +49,13 @@ KSZ9477S는 레이어 2 관리형 스위치로, SPI(Serial Peripheral Interface)
 
 ## AUTOSAR의 스위치 모델
 
-[[autosar-classic-platform|AUTOSAR Classic Platform]] R25-11의 Ethernet Switch Driver 명세는 스위치 포트에 역할을 줄 수 있게 한다. Host port는 스위치를 제어하는 [[electronic-control-unit|ECU]](host ECU)와 이어진 포트이고, up link port는 같은 ECU 안의 다른 스위치 포트와 이어져 cascaded switch를 나타내는 포트다. 역할을 주지 않은 포트는 보통 포트다. 스위치 하나는 host port를 꼭 하나 갖거나 up link port를 하나 이상 가지며, host port가 있는 스위치도 up link port를 여럿 가질 수 있다. Master switch는 host port 하나로 host ECU와 잇고, slave switch는 up link port 하나로 master switch와 잇는다. 내부 클럭을 동기화할 수 있는 스위치끼리 up link port로 이어져 있을 때 그 클럭 동기화를 켜면(`EthSwtClockSynchronizationSupport`가 `TRUE`), 이어진 두 up link port 사이의 지연은 잴 필요가 없다.[@autosar-cp-sws-ethernetswitchdriver-2025]
+[[autosar-classic-platform|AUTOSAR Classic Platform]] R26-11의 Ethernet Switch Driver 명세는 스위치 포트에 역할을 줄 수 있게 한다. Host port는 스위치를 제어하는 [[electronic-control-unit|ECU]](host ECU)와 이어진 포트이고, up link port는 같은 ECU 안의 다른 스위치 포트와 이어져 cascaded switch를 나타내는 포트다. 역할을 주지 않은 포트는 보통 포트다. 스위치 하나는 host port를 꼭 하나 갖거나 up link port를 하나 이상 가지며, host port가 있는 스위치도 up link port를 여럿 가질 수 있다. Master switch는 host port 하나로 host ECU와 잇고, slave switch는 up link port 하나로 master switch와 잇는다. 내부 클럭을 동기화할 수 있는 스위치끼리 up link port로 이어져 있을 때 그 클럭 동기화를 켜면(`EthSwtClockSynchronizationSupport`가 `TRUE`), 이어진 두 up link port 사이의 지연은 잴 필요가 없다.[@autosar-cp-sws-ethernetswitchdriver-2026]
 
 ![[diagrams/autosar-switch-port-roles.svg]]
 
-Ethernet Interface는 스위치 포트를 묶은 switch port group을 두고, 위층의 켜기 요청과 끄기 요청을 포트 묶음 단위로 받아 판단한다. 켜기 요청은 끄기 요청보다 늘 앞선다. [[autosar-network-management#Partial networking|Partial network]] 요청에 따라 포트 묶음을 켜고 끌 때는 [[basic-software-mode-manager|BswM]]의 규칙이 포트 묶음을 제어한다. 포트 묶음의 링크 상태는 묶음에 든 모든 포트의 링크 상태를 모아 계산하며, 이를 **링크 상태 누적**이라 한다. 이때 포트의 링크 상태는 [[ieee-802-1ae|MACsec]]으로 보호하는 포트와 보호하지 않는 포트를 나누어 따진다. 묶음 안에서 역할이 없는 포트의 링크 상태가 모두 down이거나, host port나 up link port의 링크 상태가 down이면 묶음의 링크도 down으로 보고, 그렇지 않으면 active로 본다.[@autosar-cp-sws-ethernetinterface-2025]
+Ethernet Interface는 스위치 포트를 묶은 switch port group을 두고, 위층의 켜기 요청과 끄기 요청을 포트 묶음 단위로 받아 판단한다. 켜기 요청은 끄기 요청보다 늘 앞선다. [[autosar-network-management#Partial networking|Partial network]] 요청에 따라 포트 묶음을 켜고 끌 때는 [[basic-software-mode-manager|BswM]]의 규칙이 포트 묶음을 제어한다. 포트 묶음의 링크 상태는 묶음에 든 모든 포트의 링크 상태를 모아 계산하며, 이를 **링크 상태 누적**이라 한다. 이때 포트의 링크 상태는 [[ieee-802-1ae|MACsec]]으로 보호하는 포트와 보호하지 않는 포트를 나누어 따진다. 묶음 안에서 역할이 없는 포트의 링크 상태가 모두 down이거나, host port나 up link port의 링크 상태가 down이면 묶음의 링크도 down으로 보고, 그렇지 않으면 active로 본다.[@autosar-cp-sws-ethernetinterface-2026]
 
-이더넷에서 이더넷으로 보내는 미러링은 [[autosar-communication-stack#Bus Mirroring|Bus Mirroring]] 모듈이 아니라 Ethernet Switch Driver의 port mirroring 기능이 맡는다.[@autosar-cp-sws-busmirroring-2025]
+이더넷에서 이더넷으로 보내는 미러링은 [[autosar-communication-stack#Bus Mirroring|Bus Mirroring]] 모듈이 아니라 Ethernet Switch Driver의 port mirroring 기능이 맡는다.[@autosar-cp-sws-busmirroring-2026]
 
 ## 리피터, 브리지, 라우터와의 차이
 

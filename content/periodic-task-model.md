@@ -33,7 +33,7 @@ Liu와 Layland는 1973년 논문에서 아래 다섯 가지를 가정했고, 이
 
 Liu와 Layland는 다섯 가정 가운데 요청이 주기적이라는 가정과 실행 시간이 일정하다는 가정이 가장 중요하면서도 가장 방어하기 어렵다고 보았다. 또 고정 우선순위 스케줄링의 [[schedulability-analysis#이용률|이용률]] 상한은 태스크가 많으면 $\ln 2$에 가까워질 수 있는데, 태스크 사이를 전환하는 실제 비용도 여전히 세어야 하므로 이 상한을 높일 방법을 찾는 것이 바람직하다고 했다.[@liu-hard-real-time-1973]
 
-실제 태스크는 다른 태스크와 자원을 함께 쓰기도 한다.[@osek-os-2-2-3-2005][@freertos-resource-management-2026] [[osek-os|OSEK OS]]에서는 [[osek-task|extended 태스크]]가 다른 태스크가 설정하는 [[osek-event|이벤트]]를 기다릴 수 있다.[@osek-os-2-2-3-2005] 실행 시간은 입력 매개변수와 소프트웨어 상태 같은 논리적 맥락에 따라 달라진다.[@autosar-cp-tps-bswmoduledescriptiontemplate-2025]
+실제 태스크는 다른 태스크와 자원을 함께 쓰기도 한다.[@osek-os-2-2-3-2005][@freertos-resource-management-2026] [[osek-os|OSEK OS]]에서는 [[osek-task|extended 태스크]]가 다른 태스크가 설정하는 [[osek-event|이벤트]]를 기다릴 수 있다.[@osek-os-2-2-3-2005] 실행 시간은 입력 매개변수와 소프트웨어 상태 같은 논리적 맥락에 따라 달라진다.[@autosar-cp-tps-bswmoduledescriptiontemplate-2026]
 
 [[priority-ceiling-protocol|우선순위 상한 프로토콜]] 같은 [[priority-inheritance-protocol|우선순위 상속]] 계열 프로토콜로 공유 자원을 다루면 태스크 $\tau_i$가 블록되는 최악 시간 $B_i$가 묶이고, 스케줄 가능성 판정 조건에 $B_i$를 항으로 더해 자원 공유에서 오는 지연을 넣는다.[@audsley-flexible-scheduling-1993][@sha-real-time-scheduling-ada-1989]
 
@@ -55,4 +55,4 @@ Tindell의 1992년 분석에서는 도착한 태스크가 우선순위 순 실�
 
 Tindell은 1992년 고정 우선순위 선점 스케줄링의 응답 시간 분석을 넓혀, [[deadline#주기와의 관계|임의 마감 시한]], release jitter, 버스트형 sporadic 태스크를 다뤘다.[@tindell-extendible-approach-1992]
 
-[[autosar-classic-platform|AUTOSAR Classic Platform]] R25-11의 Timing Extensions 명세는 주기적으로 일어나는 이벤트의 타이밍 제약(PeriodicEventTriggering)에 주기, jitter, 최소 발생 간격을 둔다. 이 명세는 jitter를 주기적 이벤트의 발생이 주기에서 벗어날 수 있는 최대 폭으로 정의한다.[@autosar-cp-tps-timingextensions-2025]
+[[autosar-classic-platform|AUTOSAR Classic Platform]] R26-11의 Timing Extensions 명세는 주기적으로 일어나는 이벤트의 타이밍 제약(PeriodicEventTriggering)에 주기, jitter, 최소 발생 간격을 둔다. 이 명세는 jitter를 주기적 이벤트의 발생이 주기에서 벗어날 수 있는 최대 폭으로 정의한다.[@autosar-cp-tps-timingextensions-2026]

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="45.5 10 494.5 400" font-family="IBM Plex Sans, IBM Plex Sans KR, sans-serif" text-rendering="geometricPrecision" font-size="14" fill="none" aria-label="CAN의 전송 프로토콜에서 분할된 메시지의 흐름">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="51 9.5 494.5 400" font-family="IBM Plex Sans, IBM Plex Sans KR, sans-serif" text-rendering="geometricPrecision" font-size="14" fill="none" aria-label="CAN의 전송 프로토콜에서 분할된 메시지의 흐름">
   <style>@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap");</style>
   <defs>
     <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -28,7 +28,7 @@
 
   <!-- FC -->
   <line x1="458" y1="122" x2="142" y2="138" stroke="var(--orange, #b0540d)" stroke-width="1.5" marker-end="url(#arrow-orange)" />
-  <text x="300" y="122" text-anchor="middle" fill="var(--text, #727981)">FC (BS, STmin)</text>
+  <text x="300" y="122" text-anchor="middle" fill="var(--text, #727981)">FC (BS, 최소 시간)</text>
 
   <!-- 첫 블록의 CF -->
   <line x1="142" y1="164" x2="458" y2="180" stroke="var(--blue, #336fb8)" stroke-width="1.5" marker-end="url(#arrow-blue)" />
@@ -38,9 +38,12 @@
   <line x1="142" y1="256" x2="458" y2="272" stroke="var(--blue, #336fb8)" stroke-width="1.5" marker-end="url(#arrow-blue)" />
   <text x="300" y="256" text-anchor="middle" fill="var(--text, #727981)">CF</text>
 
-  <!-- STmin: 두 CF 사이 -->
+  <!-- 두 CF 사이의 최소 시간 -->
   <line x1="120" y1="166" x2="120" y2="208" stroke="var(--ink, #727981)" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
-  <text x="112" y="191" text-anchor="end" font-size="12" fill="var(--text, #727981)">STmin 이상</text>
+  <g text-anchor="end" font-size="12" fill="var(--text, #727981)">
+    <text x="112" y="183">최소 시간</text>
+    <text x="112" y="198">이상</text>
+  </g>
 
   <!-- BS: 한 블록의 CF 수 -->
   <path d="M474 180 H480 V272 H474" stroke="var(--ink, #727981)" stroke-width="1.5" />

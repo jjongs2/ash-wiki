@@ -6,7 +6,7 @@
     </marker>
   </defs>
 
-  <text x="20" y="28" font-size="12" fill="var(--text, #727981)">AUTOSAR R25-11 V-UCM의 CampaignState</text>
+  <text x="20" y="28" font-size="12" fill="var(--text, #727981)">AUTOSAR R26-11 V-UCM의 CampaignState</text>
 
   <!-- 상태 -->
   <g stroke="var(--ink, #727981)" stroke-width="1.5" fill="var(--surface, none)">

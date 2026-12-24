@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="16.5 2.5 526 273.5" font-family="IBM Plex Sans, IBM Plex Sans KR, sans-serif" text-rendering="geometricPrecision" font-size="12" fill="none" aria-label="Classic Platform 릴리스의 개정 이력">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16.5 2.5 547.5 273.5" font-family="IBM Plex Sans, IBM Plex Sans KR, sans-serif" text-rendering="geometricPrecision" font-size="12" fill="none" aria-label="Classic Platform 릴리스의 개정 이력">
   <style>@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap");</style>
 
   <!-- 계열마다 한 줄: 1년 = 22 단위, 2005년 1월 = x 46 -->
   <g stroke="var(--ink, #727981)" stroke-width="1" stroke-dasharray="3 3">
-    <line x1="46" y1="40" x2="519" y2="40" />
-    <line x1="46" y1="88" x2="519" y2="88" />
-    <line x1="46" y1="136" x2="519" y2="136" />
-    <line x1="46" y1="184" x2="519" y2="184" />
+    <line x1="46" y1="40" x2="541" y2="40" />
+    <line x1="46" y1="88" x2="541" y2="88" />
+    <line x1="46" y1="136" x2="541" y2="136" />
+    <line x1="46" y1="184" x2="541" y2="184" />
   </g>
 
   <!-- 릴리스 -->
@@ -24,6 +24,7 @@
     <circle cx="349.4" cy="184" r="4" />
     <circle cx="373.3" cy="184" r="4" />
     <circle cx="505.3" cy="184" r="4" />
+    <circle cx="527.3" cy="184" r="4" />
   </g>
   <g text-anchor="middle" fill="var(--text, #727981)">
     <text x="54.3" y="31">1.0</text>
@@ -41,16 +42,18 @@
     <text x="373.3" y="217">R4.5.0</text>
     <text x="505.3" y="203">R25-11</text>
     <text x="505.3" y="217">R4.11.0</text>
+    <text x="527.3" y="161">R26-11</text>
+    <text x="527.3" y="175">R4.12.0</text>
   </g>
 
   <!-- 연도 축 -->
-  <line x1="46" y1="236" x2="519" y2="236" stroke="var(--ink, #727981)" stroke-width="1.5" />
-  <path d="M46 236 v5 M68 236 v5 M90 236 v5 M112 236 v5 M134 236 v5 M156 236 v5 M178 236 v5 M200 236 v5 M222 236 v5 M244 236 v5 M266 236 v5 M288 236 v5 M310 236 v5 M332 236 v5 M354 236 v5 M376 236 v5 M398 236 v5 M420 236 v5 M442 236 v5 M464 236 v5 M486 236 v5 M508 236 v5" stroke="var(--ink, #727981)" stroke-width="1" />
+  <line x1="46" y1="236" x2="541" y2="236" stroke="var(--ink, #727981)" stroke-width="1.5" />
+  <path d="M46 236 v5 M68 236 v5 M90 236 v5 M112 236 v5 M134 236 v5 M156 236 v5 M178 236 v5 M200 236 v5 M222 236 v5 M244 236 v5 M266 236 v5 M288 236 v5 M310 236 v5 M332 236 v5 M354 236 v5 M376 236 v5 M398 236 v5 M420 236 v5 M442 236 v5 M464 236 v5 M486 236 v5 M508 236 v5 M530 236 v5" stroke="var(--ink, #727981)" stroke-width="1" />
   <g text-anchor="middle" fill="var(--text, #727981)">
     <text x="46" y="256">2005</text>
     <text x="134" y="256">2009</text>
     <text x="244" y="256">2014</text>
     <text x="354" y="256">2019</text>
-    <text x="486" y="256">2025</text>
+    <text x="508" y="256">2026</text>
   </g>
 </svg>

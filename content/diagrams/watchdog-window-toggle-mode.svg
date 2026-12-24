@@ -9,7 +9,7 @@
     </marker>
   </defs>
 
-  <text x="20" y="24" fill="var(--text, #727981)">AUTOSAR R25-11 Watchdog Driver 명세의 예</text>
+  <text x="20" y="24" fill="var(--text, #727981)">AUTOSAR R26-11 Watchdog Driver 명세의 예</text>
   <circle cx="292" cy="20" r="4" fill="var(--ink, #727981)" />
   <text x="302" y="24" fill="var(--text, #727981)">트리거</text>
 

@@ -62,7 +62,7 @@ NHTSA의 2022년 지침은 소프트웨어를 포함한 모든 자동차와 자�
 
 NIST는 2024년 2월 CSF(Cybersecurity Framework) 2.0을 내며 Govern 기능을 새로 더했다.[@nist-csf-2-0-news-2024] CSF 2.0은 Govern, Identify, Protect, Detect, Respond, Recover의 여섯 기능으로 사이버보안 성과를 가장 높은 수준에서 묶는다.[@nist-cswp-29-2024]
 
-[[autosar|AUTOSAR]] R25-11의 Explanation of Security Overview에 따르면, 개발 과정에서 설계 규칙과 지침을 지키고 [[static-analysis|정적 코드 분석]]이나 [[fuzz-testing|퍼징]] 같은 품질 보증을 거쳐도 취약점은 통계적으로 거의 모든 프로젝트에 있다. 하드닝(hardening)은 시스템 보안을 보장하지 않고, 공격이 성공하는 데 드는 노력을 높일 뿐이다. [[autosar-adaptive-platform|Adaptive Platform]]은 취약점 악용을 완화하는 사전 보호와 신뢰할 수 없는 프로세스를 격리하는 사후 조치의 두 하드닝 전략을 PRE(Protected Runtime Environment)로 묶는다. 이 문서는 첫 대책으로 보안 코딩으로 실수를 처음부터 피하는 것을 든다. 둘째 방어선으로는 취약점이 있다고 가정하고 작성된 코드와 상관없는 대책으로 그 악용을 완화하는 것을 든다. 격리로는 공격자가 소프트웨어 컴포넌트 하나를 장악한 뒤 다른 컴포넌트에 미치는 영향을 제한하는 것을 든다.[@autosar-fo-exp-securityoverview-2025]
+[[autosar|AUTOSAR]] R26-11의 Explanation of Security Overview에 따르면, 개발 과정에서 설계 규칙과 지침을 지키고 [[static-analysis|정적 코드 분석]]이나 [[fuzz-testing|퍼징]] 같은 품질 보증을 거쳐도 취약점은 통계적으로 거의 모든 프로젝트에 있다. 하드닝(hardening)은 시스템 보안을 보장하지 않고, 공격이 성공하는 데 드는 노력을 높일 뿐이다. [[autosar-adaptive-platform|Adaptive Platform]]은 취약점 악용을 완화하는 사전 보호와 신뢰할 수 없는 프로세스를 격리하는 사후 조치의 두 하드닝 전략을 PRE(Protected Runtime Environment)로 묶는다. 이 문서는 첫 대책으로 보안 코딩으로 실수를 처음부터 피하는 것을 든다. 둘째 방어선으로는 취약점이 있다고 가정하고 작성된 코드와 상관없는 대책으로 그 악용을 완화하는 것을 든다. 격리로는 공격자가 소프트웨어 컴포넌트 하나를 장악한 뒤 다른 컴포넌트에 미치는 영향을 제한하는 것을 든다.[@autosar-fo-exp-securityoverview-2026]
 
 ## NHTSA의 기술 권고
 

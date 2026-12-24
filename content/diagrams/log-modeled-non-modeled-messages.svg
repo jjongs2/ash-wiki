@@ -8,8 +8,8 @@
 
   <!-- 제목 -->
   <g font-size="12" fill="var(--text, #727981)">
-    <text x="40" y="30">Non-modeled 메시지(LT 프로토콜의 verbose 메시지)</text>
-    <text x="40" y="130">Modeled 메시지(LT 프로토콜의 non-verbose 메시지)</text>
+    <text x="40" y="30">Non-modeled 메시지(Dlt 프로토콜의 verbose 메시지)</text>
+    <text x="40" y="130">Modeled 메시지(Dlt 프로토콜의 non-verbose 메시지)</text>
   </g>
 
   <!-- 응용과 로그 뷰어 -->

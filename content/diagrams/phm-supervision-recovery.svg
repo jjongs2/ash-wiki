@@ -53,7 +53,7 @@
   </g>
   <g font-size="12" fill="var(--text, #727981)">
     <text x="108" y="315">alive 알림을 멈춘다</text>
-    <text x="282" y="330" text-anchor="end">kEXPIRED</text>
+    <text x="282" y="330" text-anchor="end">kExpired</text>
     <text x="282" y="345" text-anchor="end">RecoveryHandler</text>
     <text x="358" y="315">RecoveryHandler 반환</text>
     <text x="358" y="330">kSMCanNotHandleRecovery</text>
