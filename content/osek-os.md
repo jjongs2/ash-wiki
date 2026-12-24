@@ -92,4 +92,4 @@ OSEK OS는 time-triggered 운영체제인 [[osektime-os|OSEKtime OS]]와 한 시
 
 ## AUTOSAR OS와의 관계
 
-OSEK OS는 단일 프로세서를 전제한다.[@osek-os-2-2-3-2005] [[autosar-classic-platform|AUTOSAR Classic Platform]] R25-11의 OS 명세는 OSEK OS를 바탕으로 삼아, 그것의 확장과 제한으로 [[autosar-os|AUTOSAR OS]]를 정한다.[@autosar-cp-sws-os-2025]
+OSEK OS는 단일 프로세서를 전제한다.[@osek-os-2-2-3-2005] [[autosar-classic-platform|AUTOSAR Classic Platform]] R26-11의 OS 명세는 OSEK OS를 바탕으로 삼아, 그것의 확장과 제한으로 [[autosar-os|AUTOSAR OS]]를 정한다.[@autosar-cp-sws-os-2026]

@@ -31,7 +31,7 @@ TJA1103은 OPEN Alliance TC10을 따르는 슬립·웨이크업을 지원하며,
 
 ## AUTOSAR
 
-AUTOSAR R25-11의 EthTrcv(Ethernet Transceiver Driver) 명세는 OPEN Alliance TC10을 따르는 PHY를 지원한다. 이 명세는 상위 계층이 ETH_MODE_ACTIVE_WITH_WAKEUP_REQUEST를 요청하면 네트워크에 웨이크업을, ETH_MODE_DOWN을 요청하면 슬립을 일으키도록 드라이버에 요구하고, 받은 웨이크업을 이웃 PHY와 네트워크로 넘길지는 설정 파라미터(`EthTrcvWakeupForwardLocalEnabled`, `EthTrcvWakeupForwardRemoteEnabled`)로 정하게 한다.[@autosar-cp-sws-ethernettransceiverdriver-2025]
+AUTOSAR R26-11의 EthTrcv(Ethernet Transceiver Driver) 명세는 OPEN Alliance TC10을 따르는 PHY를 지원한다. 이 명세는 상위 계층이 ETH_MODE_ACTIVE_WITH_WAKEUP_REQUEST를 요청하면 네트워크에 웨이크업을, ETH_MODE_DOWN을 요청하면 슬립을 일으키도록 드라이버에 요구하고, 받은 웨이크업을 이웃 PHY와 네트워크로 넘길지는 설정 파라미터(`EthTrcvWakeupForwardLocalEnabled`, `EthTrcvWakeupForwardRemoteEnabled`)로 정하게 한다.[@autosar-cp-sws-ethernettransceiverdriver-2026]
 
 ## EEE LPI와의 차이
 
