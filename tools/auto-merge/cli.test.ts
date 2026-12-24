@@ -115,7 +115,7 @@ const dependabotReady = (): Record<string, Answer[]> => ({
   [deleteCall("dependabot/npm_and_yarn/ws-8.23.0")]: [{}],
 })
 
-function run(routes: Record<string, Answer[]>) {
+function run(routes: Record<string, Answer[]>, limitMs = 0) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ash-wiki-auto-merge-"))
   try {
     fs.writeFileSync(path.join(dir, "routes.json"), JSON.stringify(routes))
@@ -132,6 +132,8 @@ function run(routes: Record<string, Answer[]>) {
         FAKE_GH_DIR: dir,
         GITHUB_REPOSITORY: repo,
         AUTO_MERGE_RETRY_MS: "0",
+        AUTO_MERGE_WAIT_MS: "0",
+        AUTO_MERGE_LIMIT_MS: String(limitMs),
       },
     })
     const log = path.join(dir, "calls.jsonl")
@@ -590,6 +592,47 @@ describe("main의 상태", { concurrency: true }, () => {
     const result = run(fixReady())
     assert.strictEqual(result.status, 0, result.output)
     assert.deepStrictEqual(result.writes, mergedFix)
+  })
+
+  test("머지한 뒤 main이 확인되기를 기다려 다음 것까지 이어서 머지한다", () => {
+    const [firstMerge, lastMerge] = ["e".repeat(40), "f".repeat(40)]
+    const main = (value: string) => ({ body: { object: { sha: value } } })
+    const dispatched = (head_sha: string, changes: object = {}) =>
+      mainRun({ event: "workflow_dispatch", head_sha, ...changes })
+    const result = run(
+      {
+        ...fixReady(),
+        [pullList]: [{ body: [pull(), pull(fix)] }, { body: [pull()] }, { body: [] }],
+        // 처음 훑기와 머지 직전, 기다리는 두 번, 다음 머지의 두 번, 그 뒤
+        [mainRead]: [
+          main(mainSha),
+          main(mainSha),
+          main(firstMerge),
+          main(firstMerge),
+          main(firstMerge),
+          main(firstMerge),
+          main(lastMerge),
+        ],
+        [runsRead(firstMerge)]: [
+          ...runs(),
+          ...runs(dispatched(firstMerge, { status: "in_progress", conclusion: null })),
+          ...runs(dispatched(firstMerge)),
+        ],
+        [checksRead(firstMerge)]: checks(preview()),
+        [runsRead(lastMerge)]: runs(dispatched(lastMerge)),
+        [checksRead(lastMerge)]: checks(preview()),
+      },
+      20_000,
+    )
+    assert.strictEqual(result.status, 0, result.output)
+    // 부른 CI가 아직 목록에 없어도 다시 부르지 않는다.
+    assert.deepStrictEqual(result.writes, [
+      ...mergedFix,
+      mergeCall,
+      dispatchCall,
+      deleteCall("content/news"),
+    ])
+    assert.match(result.output, /머지할 PR이 없다/)
   })
 
   test("조건이 어긋난 PR은 건너뛰고 다음 것을 머지한다", () => {
