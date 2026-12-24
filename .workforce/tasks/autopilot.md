@@ -55,7 +55,7 @@ Product Owner가 고른 답(2026-12-24):
   4. 그 SHA의 `pull_request` 이벤트로 돈 `.github/workflows/ci.yml` 실행(이 저장소의 브랜치에서 온 것) 가운데 가장 최근 것이 `completed`이고 `success`다. 도는 것도 "가장 최근"에 든다. 브랜치가 `dependabot/`로 시작하면 `Cloudflare Pages` 검사(app slug `cloudflare-workers-and-pages`)의 가장 최근 것도 성공했다.
   5. 바꾼 파일(옛 이름 포함)에 막는 파일이 없고, 받은 파일 수가 PR의 `changed_files`와 같다. 막는 파일이 있으면 job을 실패로 끝낸다.
      - 어느 깊이든 `CLAUDE.md`, `AGENTS.md`, `.mcp.json`, `.claude/` 아래. 저장소 루트의 `.claude/skills/wiki-news/outlets.md`만 된다.
-     - `.github/`, `.workforce/`, `docs/agents/`, `tools/auto-merge/`, `tools/check-`로 시작하는 폴더, `CONTRIBUTING.md`, `ticket-runner.json`, 그리고 검사가 쓰는 설정과 도구(`tsconfig.json`, `.prettierignore`, `.npmrc`, `.node-version`, `tools/repo.ts`, `tools/edition-status/cli.ts`와 `coverage.ts`)
+     - `.github/`, `.workforce/`, `docs/agents/`, `tools/auto-merge/`, `tools/check-`로 시작하는 폴더, `CONTRIBUTING.md`, `ticket-runner.json`, 그리고 검사가 쓰는 설정과 도구(`tsconfig.json`, `.prettierignore`, `.prettierrc`, `.npmrc`, `.node-version`, `tools/repo.ts`, `tools/edition-status/cli.ts`와 `coverage.ts`)
      - `package.json`. 의존성의 버전 값만 바뀌었으면 된다. 되돌리는 PR도 자동으로 머지돼야 하고, Dependabot 브랜치에 더한 커밋이 검사 목록을 비우는 것은 막아야 한다.
   6. `자동 병합`이 마지막으로 붙은 때가 4의 CI 실행이 만들어진 때보다 늦다. 라벨이 붙은 뒤 새로 push된 커밋은 다시 붙여야 머지된다. 붙인 사람은 저장소 소유자여야 한다.
 - 머지한 뒤 main에서 `ci.yml`을 `workflow_dispatch`로 부르고, 브랜치를 지운다. 이 차례를 지킨다. 저장소 설정이 먼저 지웠을 수 있으므로 브랜치 삭제의 실패는 넘긴다.
@@ -115,5 +115,6 @@ Product Owner가 고른 답(2026-12-24):
 - 구현 전 권한 검토(`data-access-reviewer`): 지적 14건과 이론적인 것 3건. 1은 `package.json`과 검사기까지 막는 목록에 넣었다. 3은 라벨을 떼는 대신 조건 6으로 막았다. 새 쓰기 권한과 이벤트 없이 같은 것을 막기 때문이다. 6은 의존성 PR에 라벨을 하나씩 붙이는 것으로 막았다. main의 마지막 CI를 조건에 넣으면, 그것이 도는 동안 온 이벤트가 버려져 PR이 멈춘다. 나머지는 그대로 반영했다.
 - 지시문 모의 시험(지시문만 읽은 에이전트): 할 일은 의존성 PR #788(cross-spawn, critical)로 바르게 골랐다. 끊긴 PR을 이어받지 못하는 것, 고장이 막혔을 때 끝없이 세션을 여는 것 등 24건을 고쳤다. 접근성 검사와 독자 검토 캡처가 클라우드 세션의 브라우저로 돌지 않아 `CHROMIUM_PATH`를 받게 했고, 전체 빌드로 `npm run axe`를 돌려 확인했다.
 - 구현 뒤 검토(`code-reviewer`, `data-access-reviewer`)와 QA(`qa-lead`): 스크립트가 조건이 어긋난 PR을 머지한 경우는 막는 목록에 없던 파일과 재시도 사이에 라벨을 뗀 경우뿐이고, 둘 다 고쳤다. 지시문에서는 소유자가 되돌린 주간 소식을 다시 게시하는 것, main이 고장 난 동안 멀쩡한 PR을 되돌리는 것, 고친 `edition-status`를 달마다 다시 고르는 것 등을 고쳤다.
+- 재검토와 재시험(커밋 5310bcc): QA는 출시 가능. 두 검토가 함께 짚은 main 고장의 정지 조건(이슈만 보던 것)을 main의 실제 상태로 바꾸고, 빈 브랜치가 끊긴 일로 되풀이되는 것과 소유자가 머지한 PR을 자동으로 되돌리는 것을 고쳤다.
 - 받아들이지 않은 것: `package-lock.json`을 Dependabot PR에서만 허용하기(되돌리는 PR이 막힌다), 검토한 SHA를 댓글로 남겨 스크립트가 견주기(라벨 앞뒤로 head를 확인하는 단계로 갈음한다), 위키 규약 문서를 막기(린트와 소식이 약어 목록과 표를 늘 고친다. 규칙을 바꾸는 것은 지시문이 막힘으로 넘긴다).
 - 부르지 않은 역할: `art-director`(화면이 바뀌지 않는다), `product-planner`와 `proposal-reviewer`(할 일을 Product Owner가 골랐다), `software-architect`(학습 플랫폼에서 도는 구조를 옮겼다).

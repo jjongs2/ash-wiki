@@ -18,9 +18,9 @@
 2. **열어도 되는지 본다.** 하나라도 걸리면 열지 않는다.
    - `get_session`의 `rate_limit_info`에서 `status`가 `allowed`가 아니거나 `isUsingOverage`가 참이다. `resetsAt` 뒤에 깨어나도록 `send_later`를 하나만 건다. 값이 없으면 이 조건은 넘긴다.
    - ticket-runner가 저장소를 쥐고 있다: `git fetch -q origin ticket-runner/lock && git show FETCH_HEAD:lock.json`의 `held`가 참이거나 읽을 수 없다. 다음 예비 예약에서 다시 본다. 이 때문에 24시간 넘게 열지 못했으면 한 번 알린다.
-   - `chore: 자율 유지보수 막힘(main 고장)` 이슈가 열려 있고 `ready-for-human`이 붙어 있다. 처음 볼 때 한 번 알리고, 라벨이 바뀌거나 닫힐 때까지 예비 예약에서만 다시 본다.
+   - `chore: 자율 유지보수 막힘(main 고장)` 이슈가 `ready-for-human`이 붙은 채 열려 있고, main의 마지막 커밋에서 `check`나 `Cloudflare Pages`가 아직 성공하지 않았다. 처음 볼 때 한 번 알리고, 예비 예약에서만 다시 본다. main이 정상이면 이슈가 남아 있어도 연다.
    - 두 번 잇달아 헛돌았다: 보고 없이 끝났거나 `시작하지 않음`으로 보고했다. 알리고 멈춘다. 소유자가 답하면 0부터 다시 센다.
-   - 마지막 보고가 `할 일 없음`이고 24시간이 안 지났다. 다만 그 보고 뒤에 main의 `ci.yml`이나 `edition-status.yml` 실행이 새로 실패했거나, Dependabot PR이 새로 열렸거나, `ready-for-agent`가 새로 붙었으면 연다.
+   - 마지막 보고가 `할 일 없음`이고 24시간이 안 지났다. 다만 그 보고 뒤에 main의 `ci.yml`이나 `edition-status.yml` 실행이 새로 실패했거나, Dependabot PR이 새로 열렸거나, `ready-for-agent`가 새로 붙었거나, 표식이 있는 PR에서 `ready-for-human`이 떼어졌으면 연다.
 3. **하나만 연다.** `create_session`에 저장소(`source_url`)는 `https://github.com/jjongs2/ash-wiki`, 태그는 `ash-wiki-autopilot`, 제목은 `ash-wiki 자율 유지보수`, 지시는 아래 그대로다. 모델과 권한은 정하지 않는다.
 4. 무엇을 했는지 한 줄로 적고 끝낸다. 막힌 일이 새로 생겼거나, 멈췄거나, 잘못된 것이 머지됐거나, 소유자가 볼 `## Open Questions`가 있을 때만 `PushNotification`으로 알린다.
 

@@ -123,6 +123,7 @@ function isBlocked(file: string): boolean {
       ".node-version",
       ".npmrc",
       ".prettierignore",
+      ".prettierrc",
       "tsconfig.json",
       "tools/repo.ts",
       "tools/edition-status/cli.ts",

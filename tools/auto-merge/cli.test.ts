@@ -268,6 +268,7 @@ describe("머지 조건", { concurrency: true }, () => {
     ".node-version",
     ".npmrc",
     ".prettierignore",
+    ".prettierrc",
     "tsconfig.json",
     "tools/repo.ts",
     "tools/edition-status/cli.ts",
