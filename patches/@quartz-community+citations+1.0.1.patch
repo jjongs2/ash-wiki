@@ -1,7 +1,7 @@
 diff --git a/node_modules/@quartz-community/citations/dist/index.js b/node_modules/@quartz-community/citations/dist/index.js
 --- a/node_modules/@quartz-community/citations/dist/index.js
 +++ b/node_modules/@quartz-community/citations/dist/index.js
-@@ -124150,10 +124150,9 @@ var Citations = (userOpts) => {
+@@ -124165,10 +124165,9 @@ var Citations = (userOpts) => {
      name: "Citations",
      htmlPlugins(ctx) {
        const plugins2 = [];
@@ -15,3 +15,14 @@ diff --git a/node_modules/@quartz-community/citations/dist/index.js b/node_modul
        plugins2.push([
          rehypeCitation,
          {
+@@ -124192,7 +124191,9 @@ var Citations = (userOpts) => {
+     },
+     externalResources() {
+       return {
+-        css: [{ content: citationsCSS, inline: true }]
++        // ash-wiki: 업스트림이 1.0.1부터 싣는 참고문헌 CSS(citationsCSS)를 뺀다. 번호 열에 최소 폭을 걸어, 번호 열과
++        // 항목 열을 subgrid로 맞춘 quartz/styles/custom.scss의 참고문헌 배치를 밀어낸다.
++        css: []
+       };
+     }
+   };
