@@ -6,10 +6,11 @@ import { isDeepStrictEqual } from "node:util"
 // .github/workflows/auto-merge.yml이 기본 브랜치의 이 파일을 `node`로 바로 돌린다. 의존성을 설치하지 않으므로
 // Node 내장 모듈과 `gh`만 쓰고, 타입은 지우기만 하면 되는 문법으로 쓴다.
 // 한 번에 하나만 머지하고 main의 CI와 배포가 성공해야 다음 것을 머지한다. 고장 나면 무엇 때문인지 알기 위해서다.
-// GITHUB_TOKEN으로 부른 CI는 끝나도 이 workflow를 깨우지 않으므로, 머지한 실행이 기다렸다가 다음 것을 이어서 한다.
+// GITHUB_TOKEN으로 부른 CI는 끝나도 이 workflow를 깨우지 않으므로, 머지한 실행이 끝까지 보고 새 실행을 부른다. 한 실행이
+// 이어서 머지하지 않는 것은, 새 실행이라야 그사이 끈 AUTO_MERGE와 바뀐 조건을 다시 읽기 때문이다.
 // 이벤트의 값은 쓰지 않는다. 늘 지금 상태를 다시 읽으므로 이벤트를 놓쳐도 다음 실행이 이어서 한다.
 // 환경 변수: GITHUB_REPOSITORY, GH_TOKEN. AUTO_MERGE_RETRY_MS, AUTO_MERGE_WAIT_MS, AUTO_MERGE_LIMIT_MS는
-// 테스트가 머지 재시도 간격, main을 다시 보는 간격, 이어서 도는 시간을 줄여 쓴다.
+// 테스트가 머지 재시도 간격, main을 다시 보는 간격, 기다리는 시간을 줄여 쓴다.
 // 종료 코드: 머지할 것이 없으면 0, 읽기나 쓰기가 실패하면 1.
 
 // 본문에서 한 줄을 다 쓸 때만 표식이다. 글 속에서 설명하는 것은 세지 않는다.
@@ -216,12 +217,8 @@ const readPages = (sha: string) =>
     ).check_runs,
   )
 
-// 부른 실행이 목록에 나타나기 전에 다시 부르지 않는다.
-let ciCalled = false
-
 function callCi() {
   gh("POST", `${api}/actions/workflows/ci.yml/dispatches`, { ref: "main" })
-  ciCalled = true
   console.log("main에서 ci.yml을 불렀다")
 }
 
@@ -229,14 +226,9 @@ const readMain = () =>
   gh<{ object: { sha: string } }>("GET", `${api}/git/ref/heads/main`).object.sha
 
 // main의 head가 어떤 상태인지 본다. 앞의 머지가 아직 확인되지 않았으면 기다린다.
-function mainState(main: string): "ok" | "broken" | "wait" {
+function mainState(main: string): "ok" | "broken" | "wait" | "unchecked" {
   const run = latestCiRun(readRuns(main), main, ["push", "workflow_dispatch"])
-  if (!run) {
-    // GITHUB_TOKEN의 머지는 push 실행을 부르지 않는다. 머지한 실행이 부르지 못하고 끝났으면 여기서 부른다.
-    if (!ciCalled) callCi()
-    return "wait"
-  }
-  ciCalled = false
+  if (!run) return "unchecked"
   const pages = readPages(main)
   if (run.status !== "completed") return "wait"
   // 끝나지 않는 배포를 끝없이 기다리지 않는다.
@@ -309,13 +301,18 @@ async function merge({ number, head: { sha } }: PullRequest, main: string): Prom
   }
 }
 
-// 열린 PR을 한 번 훑어 하나를 머지한다. 이어서 볼 것이 있으면 true다.
+// 열린 PR을 훑어 하나를 머지한다. main의 CI를 불렀으면 true다.
 async function sweep(): Promise<boolean> {
   const head = readMain()
   const state = mainState(head)
+  if (state === "unchecked") {
+    // GITHUB_TOKEN의 머지는 push 실행을 부르지 않는다. 머지한 실행이 부르지 못하고 끝났으면 여기서 부른다.
+    callCi()
+    return true
+  }
   if (state === "wait") {
     console.log("main의 CI나 배포가 끝나기를 기다린다")
-    return true
+    return false
   }
 
   const owner = repo.split("/")[0]
@@ -360,5 +357,15 @@ async function sweep(): Promise<boolean> {
   return false
 }
 
-const startedAt = Date.now()
-while ((await sweep()) && Date.now() - startedAt < limitMs) await sleep(waitMs)
+// 머지했으면 main이 확인되기를 기다려 다음 실행을 부른다. 끝나지 않으면 schedule이 줍는다.
+if (await sweep()) {
+  const startedAt = Date.now()
+  while (Date.now() - startedAt < limitMs) {
+    await sleep(waitMs)
+    const state = mainState(readMain())
+    if (state === "wait" || state === "unchecked") continue
+    console.log(`main의 상태: ${state}. 다음 실행을 부른다`)
+    gh("POST", `${api}/actions/workflows/auto-merge.yml/dispatches`, { ref: "main" })
+    break
+  }
+}

@@ -594,45 +594,45 @@ describe("main의 상태", { concurrency: true }, () => {
     assert.deepStrictEqual(result.writes, mergedFix)
   })
 
-  test("머지한 뒤 main이 확인되기를 기다려 다음 것까지 이어서 머지한다", () => {
-    const [firstMerge, lastMerge] = ["e".repeat(40), "f".repeat(40)]
-    const main = (value: string) => ({ body: { object: { sha: value } } })
-    const dispatched = (head_sha: string, changes: object = {}) =>
-      mainRun({ event: "workflow_dispatch", head_sha, ...changes })
-    const result = run(
-      {
-        ...fixReady(),
-        [pullList]: [{ body: [pull(), pull(fix)] }, { body: [pull()] }, { body: [] }],
-        // 처음 훑기와 머지 직전, 기다리는 두 번, 다음 머지의 두 번, 그 뒤
-        [mainRead]: [
-          main(mainSha),
-          main(mainSha),
-          main(firstMerge),
-          main(firstMerge),
-          main(firstMerge),
-          main(firstMerge),
-          main(lastMerge),
-        ],
-        [runsRead(firstMerge)]: [
-          ...runs(),
-          ...runs(dispatched(firstMerge, { status: "in_progress", conclusion: null })),
-          ...runs(dispatched(firstMerge)),
-        ],
-        [checksRead(firstMerge)]: checks(preview()),
-        [runsRead(lastMerge)]: runs(dispatched(lastMerge)),
-        [checksRead(lastMerge)]: checks(preview()),
-      },
-      20_000,
-    )
+  const nextCall = `POST ${api}/actions/workflows/auto-merge.yml/dispatches`
+  const afterMerge = (...answers: Answer[]): Record<string, Answer[]> => ({
+    ...ready(),
+    [mainRead]: [
+      { body: { object: { sha: mainSha } } },
+      { body: { object: { sha: mainSha } } },
+      { body: { object: { sha: baseSha } } },
+    ],
+    [runsRead(baseSha)]: answers,
+    [checksRead(baseSha)]: checks(preview()),
+    [nextCall]: [{}],
+  })
+  const dispatched = (changes: object = {}) =>
+    runs(mainRun({ event: "workflow_dispatch", head_sha: baseSha, ...changes }))
+  const mergedOnce = [mergeCall, dispatchCall, deleteCall("content/news")]
+
+  test("머지한 뒤 main이 확인되기를 기다려, CI를 다시 부르지 않고 다음 실행을 부른다", () => {
+    for (const conclusion of ["success", "failure"]) {
+      const running = dispatched({ status: "in_progress", conclusion: null })
+      const routes = afterMerge(...runs(), ...running, ...dispatched({ conclusion }))
+      const result = run(routes, 20_000)
+      assert.strictEqual(result.status, 0, result.output)
+      assert.deepStrictEqual(result.writes, [...mergedOnce, nextCall])
+      assert.deepStrictEqual(result.args[result.calls.indexOf(nextCall)].slice(4), [
+        "-f",
+        "ref=main",
+      ])
+    }
+  })
+
+  test("기다리는 시간이 지나면 다음 실행을 부르지 않는다", () => {
+    const result = run(afterMerge(...runs()))
     assert.strictEqual(result.status, 0, result.output)
-    // 부른 CI가 아직 목록에 없어도 다시 부르지 않는다.
-    assert.deepStrictEqual(result.writes, [
-      ...mergedFix,
-      mergeCall,
-      dispatchCall,
-      deleteCall("content/news"),
-    ])
-    assert.match(result.output, /머지할 PR이 없다/)
+    assert.deepStrictEqual(result.writes, mergedOnce)
+  })
+
+  test("머지할 것이 없으면 다음 실행을 부르지 않는다", () => {
+    const result = run({ ...ready(), [pullList]: [{ body: [] }] }, 20_000)
+    assert.deepStrictEqual(result.writes, [])
   })
 
   test("조건이 어긋난 PR은 건너뛰고 다음 것을 머지한다", () => {
