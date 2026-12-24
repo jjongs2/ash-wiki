@@ -8,7 +8,7 @@
 - 머지는 squash만 씁니다. main에는 PR 하나가 커밋 하나로 남습니다.
 - 강제 수단은 CI와 룰셋뿐입니다. CI는 [`ci.yml`](.github/workflows/ci.yml), 룰셋은 [`main.json`](.github/rulesets/main.json)입니다.
 - **PR 전 확인**: worktree에서 일하면 먼저 `npm ci`를 돌립니다. 메인 체크아웃의 `node_modules`를 쓰면 낡은 패치로 빌드가 실패하기 때문입니다. PR을 올리기 전에 `npm run check`를 통과시킵니다. CI와 같은 검사입니다. 표기 규칙은 [위키 규약](docs/wiki-conventions.md)에 있습니다.
-- 사람이 읽는 글은 간결하게 씁니다.
+- 사람이 읽는 글(PR, 이슈, 댓글)은 쉬운 말로 짧게 씁니다. 결과를 먼저 쓰고, 읽는 사람이 판단하는 데 필요 없는 과정은 뺍니다.
 - 이 문서가 다루는 글에도 격리 경계가 적용됩니다. 적용 대상과 지킬 것은 [ADR 0001](docs/adr/0001-isolation-boundary.md)에 있습니다.
 - 조사 기록에 들일 수 있는 것은 [하네스 조사의 데이터 경계](docs/research/README.md#데이터-경계)가 정합니다.
 - 규칙마다 정본 문서를 하나 두고, 코드·스킬·프롬프트·다른 문서는 규칙을 다시 적지 않고 정본을 읽거나 가리킵니다.
@@ -38,7 +38,7 @@
 
 ## PR 본문
 
-PR-body 스킬(`mattpocock-skills:pr`)의 꼴로 씁니다. 저장소는 두 가지를 더합니다.
+PR-body 스킬(`mattpocock-skills:pr`)의 꼴(`## Summary`, `## Evidence`, `## Merge Danger`)로 쓰고, 다른 절은 만들지 않습니다. 저장소는 두 가지를 더합니다.
 
 - 맨 앞의 `Closes #N`: 이 PR이 닫는 이슈
 - Summary 앞의 `## Open Questions`: [리뷰](#리뷰) 절의 소유자 확인 요청 가운데 답이 없는 항목. `<정한 것>. <까닭>. 권고: <이 PR에 이미 반영된 상태>` 꼴이고, 없으면 절을 두지 않습니다
