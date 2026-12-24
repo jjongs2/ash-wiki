@@ -24,3 +24,6 @@ __pycache__/
 
 # Run logs, transcripts and state.
 .ticket-runner/
+
+# ash-wiki: 에이전트의 worktree
+.claude/worktrees/
