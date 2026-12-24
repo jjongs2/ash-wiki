@@ -89,7 +89,7 @@ function squashMessage(pull: PullRequest, commits: Commit[]): string {
   const body =
     pull.user.login === dependabot
       ? (messages[bumped] ?? "").split("\n").slice(1).join("\n").trim()
-      : [text.match(/^Closes #\d+.*$/m)?.[0], text.match(squashBlock)?.[1].trim()]
+      : [text.match(/^Closes #\d+.*$/gm)?.join("\n"), text.match(squashBlock)?.[1].trim()]
           .filter(Boolean)
           .join("\n\n")
   const authors = new Map<string, string>()

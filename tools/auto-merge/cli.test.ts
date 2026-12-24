@@ -365,7 +365,7 @@ describe("스쿼시 커밋의 본문", { concurrency: true }, () => {
 
   test("Closes 줄, squash 블록, 공동 작성자를 차례로 쓰고 나머지 PR 본문은 넣지 않는다", () => {
     const body = [
-      "Closes #12",
+      "Closes #12\nCloses #13",
       "## Summary\n\n- 요약",
       "<!-- autopilot -->",
       "<!-- squash\n무엇이 문제였다.\n\n어떻게 바꾼다.\n-->",
@@ -383,7 +383,7 @@ describe("스쿼시 커밋의 본문", { concurrency: true }, () => {
           [commitsRead(7)]: [{ body: commits }],
         }),
         [
-          "Closes #12",
+          "Closes #12\nCloses #13",
           "무엇이 문제였다.\n\n어떻게 바꾼다.",
           "---------",
           "Co-authored-by: Claude <c@example.com>\nCo-authored-by: Other <o@example.com>",
