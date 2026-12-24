@@ -1,0 +1,20 @@
+{
+  "worktree": {
+    "baseRef": "head"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(gh pr merge*)",
+      "Bash(gh pr -* merge*)",
+      "Bash(gh -* pr merge*)",
+      "Bash(gh api *pulls/*/merge*)",
+      "Bash(gh api *repos/*/merges*)",
+      "Bash(gh api *auto_merge*)",
+      "Bash(gh api *mergePullRequest*)",
+      "Bash(gh api *PullRequestAutoMerge*)",
+      "Bash(gh variable *)",
+      "Bash(gh api *actions/variables*)",
+      "mcp__github__merge_pull_request"
+    ]
+  }
+}
