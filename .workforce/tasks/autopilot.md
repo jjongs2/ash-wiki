@@ -1,6 +1,6 @@
 # 자율 유지보수
 
-상태: 검토
+상태: 승인 대기
 
 ## 요청 원문
 
@@ -132,5 +132,6 @@ Product Owner가 고른 답(2026-12-24):
 
 - 검토(`code-reviewer`, `data-access-reviewer`)와 QA(`qa-lead`, 커밋 107fccf)의 지적을 반영했다. 되돌린 묶음 업데이트가 새 이름으로 다시 머지되는 것, 소유자의 답을 반영하기 전에 머지되는 것, 표식을 설명만 한 PR이 머지되는 것, 훑는 사이 main이 바뀌는 것, 액션 업데이트를 아무도 이어받지 않는 것이다.
 - 재시험(QA, 커밋 843ac44): 출시 가능. 재검토와 재시험에서 남은 여섯 건은 지시문 문장으로 고쳤다. 코드 블록 안에 표식만 있는 줄도 표식으로 세는 것은 드물어 그대로 둔다.
+- 마지막 재검토(커밋 45ab8a4): 지적 없음. 그 뒤에는 이 문서만 고쳤다.
 - 머지 뒤 첫 자동 머지에서 볼 것: 룰셋의 `require_extra_approval_for_unattributed_changes`가 `GITHUB_TOKEN`의 머지를 막는지(문서로는 승인 0명이면 영향이 없다), main의 CI 호출, 다음 PR로 이어지는 것.
 - 부르지 않은 역할: `art-director`(화면이 바뀌지 않는다), `product-planner`와 `proposal-reviewer`(할 일을 Product Owner가 골랐다), `software-architect`(이미 도는 구조를 옮겼다).
