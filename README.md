@@ -35,7 +35,7 @@ LLM이 쓰고 관리하되, 모든 주장을 공개 출처로 검증해 인용�
 
 ## 작동 방식
 
-모든 변경은 PR로 들어오고, 머지는 사람이 합니다. [자율 유지보수](.workforce/autopilot.md)가 올린 PR은 검사를 통과하면 자동으로 머지됩니다. 콘텐츠는 Claude Code 스킬(`.claude/skills/`)로 만듭니다.
+모든 변경은 PR로 들어오고, 머지는 사람이 합니다. [자율 유지보수](.workforce/autopilot.md)와 Dependabot이 올린 PR은 검사를 통과하면 자동으로 머지됩니다. 콘텐츠는 Claude Code 스킬(`.claude/skills/`)로 만듭니다.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/pipeline-dark.svg">

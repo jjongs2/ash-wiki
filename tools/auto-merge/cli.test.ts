@@ -14,21 +14,21 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const repo = "jjongs2/ash-wiki"
 const api = `repos/${repo}`
 const sha = "a".repeat(40)
-const mergeSha = "b".repeat(40)
+const mainSha = "b".repeat(40)
 const baseSha = "d".repeat(40)
 
 const mergeCall = `PUT ${api}/pulls/7/merge`
 const dispatchCall = `POST ${api}/actions/workflows/ci.yml/dispatches`
 const deleteCall = (branch: string) => `DELETE ${api}/git/refs/heads/${branch}`
 const pullRead = `GET ${api}/pulls/7`
-const pullList = `GET ${api}/commits/${sha}/pulls?per_page=100`
-const runsRead = `GET ${api}/actions/runs?head_sha=${sha}&event=pull_request&per_page=100`
-const checksRead = `GET ${api}/commits/${sha}/check-runs?check_name=Cloudflare%20Pages&filter=all&per_page=100`
+const pullList = `GET ${api}/pulls?state=open&base=main&per_page=100&page=1`
+const runsRead = (ref: string) => `GET ${api}/actions/runs?head_sha=${ref}&per_page=100`
+const checksRead = (ref: string) =>
+  `GET ${api}/commits/${ref}/check-runs?check_name=Cloudflare%20Pages&filter=all&per_page=100`
 const filesRead = (page: number) => `GET ${api}/pulls/7/files?per_page=100&page=${page}`
-const eventsRead = `GET ${api}/issues/7/events?per_page=100&page=1`
 const packageRead = (ref: string) => `GET ${api}/contents/package.json?ref=${ref}`
+const closedRead = `GET ${api}/pulls?state=closed&head=jjongs2:dependabot/npm_and_yarn/ws-8.23.0&per_page=100&page=1`
 const mainRead = `GET ${api}/git/ref/heads/main`
-const mainRunsRead = `GET ${api}/actions/workflows/ci.yml/runs?head_sha=${mergeSha}&per_page=1`
 
 interface Answer {
   body?: unknown
@@ -40,11 +40,12 @@ const pull = (changes: object = {}) => ({
   state: "open",
   draft: false,
   merged: false,
-  merge_commit_sha: mergeSha,
+  mergeable: true,
+  body: "본문\n\n<!-- autopilot -->",
   changed_files: 1,
   title: "content: $(id) `id` ${{ github.token }}",
   user: { login: "jjongs2" },
-  labels: [{ name: "자동 병합" }],
+  labels: [],
   head: { ref: "content/news", sha, repo: { full_name: repo } },
   base: { ref: "main", sha: baseSha },
   ...changes,
@@ -52,7 +53,6 @@ const pull = (changes: object = {}) => ({
 const head = (changes: object) => ({
   head: { ref: "content/news", sha, repo: { full_name: repo }, ...changes },
 })
-const merged = pull({ state: "closed", merged: true })
 
 const ciRun = (changes: object = {}) => ({
   id: 1,
@@ -65,6 +65,7 @@ const ciRun = (changes: object = {}) => ({
   created_at: "2026-12-10T06:00:00Z",
   ...changes,
 })
+const mainRun = (changes: object = {}) => ciRun({ event: "push", head_sha: mainSha, ...changes })
 const runs = (...list: object[]) => [{ body: { total_count: list.length, workflow_runs: list } }]
 
 const preview = (changes: object = {}) => ({
@@ -77,13 +78,6 @@ const preview = (changes: object = {}) => ({
 })
 const checks = (...list: object[]) => [{ body: { total_count: list.length, check_runs: list } }]
 
-const labeled = (created_at: string, name = "자동 병합", login = "jjongs2") => ({
-  event: "labeled",
-  label: { name },
-  actor: { login },
-  created_at,
-})
-
 const file = (filename: string, previous_filename?: string) => ({
   filename,
   previous_filename,
@@ -93,11 +87,13 @@ const many = (count: number) => Array.from({ length: count }, (_, i) => file(`co
 
 // 조건이 모두 맞는 PR. 시험마다 어긋날 것만 덮어쓴다.
 const ready = (changes: object = {}): Record<string, Answer[]> => ({
+  [mainRead]: [{ body: { object: { sha: mainSha } } }],
+  [runsRead(mainSha)]: runs(mainRun()),
+  [checksRead(mainSha)]: checks(preview()),
   [pullList]: [{ body: [pull(changes)] }],
   [pullRead]: [{ body: pull(changes) }],
-  [runsRead]: runs(ciRun()),
+  [runsRead(sha)]: runs(ciRun()),
   [filesRead(1)]: [{ body: [file("content/a.md")] }],
-  [eventsRead]: [{ body: [labeled("2026-12-10T06:00:01Z")] }],
   [mergeCall]: [{ body: { merged: true } }],
   [dispatchCall]: [{}],
   [deleteCall("content/news")]: [{}],
@@ -105,11 +101,13 @@ const ready = (changes: object = {}): Record<string, Answer[]> => ({
 
 const dependabot = {
   user: { login: "dependabot[bot]" },
+  body: "Bumps ws",
   ...head({ ref: "dependabot/npm_and_yarn/ws-8.23.0" }),
 }
 const dependabotReady = (): Record<string, Answer[]> => ({
   ...ready(dependabot),
-  [checksRead]: checks(preview()),
+  [checksRead(sha)]: checks(preview()),
+  [closedRead]: [{ body: [{ merged_at: null }] }],
   [deleteCall("dependabot/npm_and_yarn/ws-8.23.0")]: [{}],
 })
 
@@ -129,7 +127,6 @@ function run(routes: Record<string, Answer[]>) {
         PATH: `${dir}${path.delimiter}${process.env.PATH}`,
         FAKE_GH_DIR: dir,
         GITHUB_REPOSITORY: repo,
-        HEAD_SHA: sha,
         AUTO_MERGE_RETRY_MS: "0",
       },
     })
@@ -192,29 +189,30 @@ describe("머지 조건", { concurrency: true }, () => {
     merges(dependabotReady())
   })
 
+  test("되돌린 의존성 업데이트가 다시 열리면 머지하지 않는다", () => {
+    const before = [{ body: [{ merged_at: null }, { merged_at: "2026-12-01T00:00:00Z" }] }]
+    refuses({ ...dependabotReady(), [closedRead]: before }, /되돌린 업데이트/)
+  })
+
   const pulls: [string, object, RegExp][] = [
-    ["1. 다른 저장소의 브랜치", head({ repo: { full_name: "other/ash-wiki" } }), /저장소의 브랜치/],
-    ["1. 지워진 fork", head({ repo: null }), /저장소의 브랜치/],
-    ["1. main이 아닌 base", { base: { ref: "dev", sha: baseSha } }, /main으로/],
-    ["1. 초안", { draft: true }, /초안/],
-    ["2. 라벨 없음", { labels: [] }, /라벨이 없다/],
     [
-      "2. ready-for-human",
-      { labels: [{ name: "자동 병합" }, { name: "ready-for-human" }] },
-      /ready-for-human/,
+      "1. 다른 저장소의 브랜치",
+      head({ repo: { full_name: "other/ash-wiki" } }),
+      /머지할 PR이 없다/,
     ],
-    ["3. 다른 사람이 연 PR", { user: { login: "stranger" } }, /연 사람/],
+    ["1. 지워진 fork", head({ repo: null }), /머지할 PR이 없다/],
+    ["1. main이 아닌 base", { base: { ref: "dev", sha: baseSha } }, /머지할 PR이 없다/],
+    ["1. 초안", { draft: true }, /머지할 PR이 없다/],
+    ["2. ready-for-human", { labels: [{ name: "ready-for-human" }] }, /머지할 PR이 없다/],
+    ["3. 표식 없음", { body: "본문" }, /머지할 PR이 없다/],
+    ["3. 본문 없음", { body: null }, /머지할 PR이 없다/],
+    ["main과 충돌", { mergeable: false }, /충돌/],
+    ["3. 다른 사람이 연 PR", { user: { login: "stranger" } }, /머지할 PR이 없다/],
   ]
   for (const [name, changes, reason] of pulls) test(name, () => refuses(ready(changes), reason))
 
-  test("1. 읽는 사이에 닫혔거나 head가 옮겨 가면 머지하지 않는다", () => {
+  test("1. 읽는 사이에 닫혔으면 머지하지 않는다", () => {
     refuses({ ...ready(), [pullRead]: [{ body: pull({ state: "closed" }) }] }, /열린 PR이 아니다/)
-    refuses({ ...ready(), [pullRead]: [{ body: pull(head({ sha: mergeSha })) }] }, /head가/)
-  })
-
-  test("SHA가 head인 PR이 없으면 조용히 끝난다", () => {
-    const other = pull(head({ sha: mergeSha }))
-    refuses({ [pullList]: [{ body: [other] }] }, /PR이 없다/)
   })
 
   const ci: [string, Answer[]][] = [
@@ -233,7 +231,7 @@ describe("머지 조건", { concurrency: true }, () => {
     ["fork의 실행", runs(ciRun({ head_repository: { full_name: "other/ash-wiki" } }))],
   ]
   for (const [name, answer] of ci)
-    test(`4. CI: ${name}`, () => refuses({ ...ready(), [runsRead]: answer }, /CI 실행이 성공/))
+    test(`4. CI: ${name}`, () => refuses({ ...ready(), [runsRead(sha)]: answer }, /CI 실행이 성공/))
 
   const previews: [string, Answer[]][] = [
     ["검사 없음", checks()],
@@ -243,7 +241,7 @@ describe("머지 조건", { concurrency: true }, () => {
   ]
   for (const [name, answer] of previews)
     test(`4. Dependabot 미리보기: ${name}`, () =>
-      refuses({ ...dependabotReady(), [checksRead]: answer }, /Cloudflare Pages 검사/))
+      refuses({ ...dependabotReady(), [checksRead(sha)]: answer }, /Cloudflare Pages 검사/))
 
   const blocked = [
     "CLAUDE.md",
@@ -275,12 +273,12 @@ describe("머지 조건", { concurrency: true }, () => {
     "tools/edition-status/coverage.ts",
   ]
   for (const name of blocked)
-    test(`5. 막는 파일 ${name}은 job을 실패로 끝낸다`, () =>
-      refuses({ ...ready(), [filesRead(1)]: [{ body: [file(name)] }] }, /막는 파일/, 1))
+    test(`5. 막는 파일 ${name}은 사람에게 남긴다`, () =>
+      refuses({ ...ready(), [filesRead(1)]: [{ body: [file(name)] }] }, /사람이 머지할 파일/))
 
   test("5. 옛 이름이 막는 파일이면 머지하지 않는다", () => {
     const renamed = file("docs/moved.md", "docs/agents/domain.md")
-    refuses({ ...ready(), [filesRead(1)]: [{ body: [renamed] }] }, /막는 파일/, 1)
+    refuses({ ...ready(), [filesRead(1)]: [{ body: [renamed] }] }, /사람이 머지할 파일/)
   })
 
   test("5. 소식 매체 목록과 막는 이름을 닮은 파일은 된다", () => {
@@ -311,6 +309,7 @@ describe("머지 조건", { concurrency: true }, () => {
   const changingPackage = (after: object, author = "jjongs2"): Record<string, Answer[]> => ({
     ...ready({ user: { login: author } }),
     [filesRead(1)]: [{ body: [file("package.json")] }],
+    [`GET ${api}/pulls?state=closed&head=jjongs2:content/news&per_page=100&page=1`]: [{ body: [] }],
     [packageRead(baseSha)]: contents(manifest),
     [packageRead(sha)]: contents(after),
   })
@@ -332,11 +331,10 @@ describe("머지 조건", { concurrency: true }, () => {
           ),
         )
     })
-    test(`5. ${author}의 PR에서 scripts를 바꾸면 job이 실패한다`, () =>
+    test(`5. ${author}의 PR에서 scripts를 바꾸면 사람에게 남긴다`, () =>
       refuses(
         changingPackage({ ...manifest, scripts: { check: "true" } }, author),
-        /막는 파일이 있다: "package.json"/,
-        1,
+        /사람이 머지할 파일이 있다: "package.json"/,
       ))
   }
 
@@ -354,14 +352,15 @@ describe("머지 조건", { concurrency: true }, () => {
     ["다른 키 추가", { ...manifest, overrides: { ws: "1.0.0" } }],
   ]
   for (const [name, after] of refused)
-    test(`5. package.json: ${name}은 막는다`, () => refuses(changingPackage(after), /막는 파일/, 1))
+    test(`5. package.json: ${name}은 막는다`, () =>
+      refuses(changingPackage(after), /사람이 머지할 파일/))
 
   test("5. package.json의 이름을 바꾸거나 파일 종류를 바꾸면 막는다", () => {
     for (const entry of [
       file("old.json", "package.json"),
       { ...file("package.json"), status: "changed" },
     ])
-      refuses({ ...ready(), [filesRead(1)]: [{ body: [entry] }] }, /막는 파일/, 1)
+      refuses({ ...ready(), [filesRead(1)]: [{ body: [entry] }] }, /사람이 머지할 파일/)
   })
 
   test("5. package.json 내용을 읽지 못하면 머지하지 않는다", () => {
@@ -370,17 +369,10 @@ describe("머지 조건", { concurrency: true }, () => {
     refuses(routes, /HTTP 404/, 1)
   })
 
-  test("6. 마지막으로 붙인 사람이 저장소 소유자가 아니면 머지하지 않는다", () => {
-    const events = [
-      labeled("2026-12-10T06:30:00Z"),
-      labeled("2026-12-10T07:00:00Z", "자동 병합", "stranger"),
-    ]
-    refuses({ ...ready(), [eventsRead]: [{ body: events }] }, /소유자가 붙이지/)
-  })
-
   test("머지 직전에 다시 읽어 조건이 어긋났으면 머지하지 않고 0으로 끝낸다", () => {
     for (const [changes, reason] of [
-      [{ labels: [] }, /라벨이 없다/],
+      [{ labels: [{ name: "ready-for-human" }] }, /ready-for-human/],
+      [head({ sha: baseSha }), /새 커밋/],
       [{ draft: true }, /초안/],
       [{ state: "closed" }, /열린 PR이 아니다/],
     ] as const)
@@ -394,8 +386,7 @@ describe("머지 조건", { concurrency: true }, () => {
         [filesRead(1)]: [{ body: many(100) }],
         [filesRead(2)]: [{ body: [file("CLAUDE.md")] }],
       },
-      /막는 파일이 있다: "CLAUDE.md"/,
-      1,
+      /사람이 머지할 파일이 있다: "CLAUDE.md"/,
     )
   })
 
@@ -412,31 +403,20 @@ describe("머지 조건", { concurrency: true }, () => {
   test("5. 받은 파일 수가 changed_files와 다르면 머지하지 않는다", () => {
     refuses(ready({ changed_files: 2 }), /changed_files 2와 다르다/)
   })
-
-  test("6. 라벨이 CI 실행보다 이르거나 같은 때면 머지하지 않는다", () => {
-    for (const at of ["2026-12-10T05:59:59Z", "2026-12-10T06:00:00Z"])
-      refuses({ ...ready(), [eventsRead]: [{ body: [labeled(at)] }] }, /다시 붙여야/)
-  })
-
-  test("6. 다른 라벨이 늦게 붙은 것은 세지 않는다", () => {
-    const events = [labeled("2026-12-10T05:00:00Z"), labeled("2026-12-10T07:00:00Z", "other")]
-    refuses({ ...ready(), [eventsRead]: [{ body: events }] }, /다시 붙여야/)
-  })
-
-  test("6. 가장 마지막에 붙은 때를 두 번째 페이지에서도 읽는다", () => {
-    const old = Array.from({ length: 100 }, () => labeled("2026-12-10T05:00:00Z"))
-    merges({
-      ...ready(),
-      [eventsRead]: [{ body: old }],
-      [`GET ${api}/issues/7/events?per_page=100&page=2`]: [
-        { body: [labeled("2026-12-10T06:30:00Z")] },
-      ],
-    })
-  })
 })
 
 describe("읽기 실패", { concurrency: true }, () => {
-  const reads = [pullList, pullRead, runsRead, checksRead, filesRead(1), eventsRead]
+  const reads = [
+    mainRead,
+    runsRead(mainSha),
+    checksRead(mainSha),
+    pullList,
+    pullRead,
+    runsRead(sha),
+    checksRead(sha),
+    closedRead,
+    filesRead(1),
+  ]
   for (const read of reads)
     test(`${read}을 읽지 못하면 머지하지 않고 실패한다`, () =>
       refuses(
@@ -450,7 +430,11 @@ describe("머지와 그 뒤", { concurrency: true }, () => {
   test("머지 응답을 잃어도 이미 머지됐으면 CI를 부른다", () => {
     const result = run({
       ...ready(),
-      [pullRead]: [{ body: pull() }, { body: pull() }, { body: merged }],
+      [pullRead]: [
+        { body: pull() },
+        { body: pull() },
+        { body: pull({ state: "closed", merged: true }) },
+      ],
       [mergeCall]: [{ error: "unexpected EOF" }],
     })
     assert.strictEqual(result.status, 0, result.output)
@@ -478,7 +462,7 @@ describe("머지와 그 뒤", { concurrency: true }, () => {
   })
 
   test("실패한 사이에 조건이 어긋났으면 다시 하지 않고 0으로 끝낸다", () => {
-    for (const changes of [head({ sha: mergeSha }), { labels: [] }]) {
+    for (const changes of [head({ sha: baseSha }), { draft: true }]) {
       const result = run({
         ...ready(),
         [pullRead]: [{ body: pull() }, { body: pull() }, { body: pull(changes) }],
@@ -513,32 +497,84 @@ describe("머지와 그 뒤", { concurrency: true }, () => {
     assert.strictEqual(result.status, 0, result.output)
     assert.strictEqual(result.writes.at(-1), deleteCall(encoded))
   })
+})
 
-  const rerun = (main: string, total: number): Record<string, Answer[]> => ({
-    [pullList]: [{ body: [merged] }],
-    [pullRead]: [{ body: merged }],
-    [mainRead]: [{ body: { object: { sha: main } } }],
-    [mainRunsRead]: [{ body: { total_count: total, workflow_runs: [] } }],
-    [dispatchCall]: [{}],
+describe("main의 상태", { concurrency: true }, () => {
+  const fix = { number: 9, ...head({ ref: "fix/autopilot-revert" }) }
+  const fixReady = (): Record<string, Answer[]> => ({
+    ...ready(),
+    [pullList]: [{ body: [pull(), pull(fix)] }],
+    [`GET ${api}/pulls/9`]: [{ body: pull(fix) }],
+    [`GET ${api}/pulls/9/files?per_page=100&page=1`]: [{ body: [file("content/a.md")] }],
+    [`PUT ${api}/pulls/9/merge`]: [{}],
+    [deleteCall("fix/autopilot-revert")]: [{}],
+  })
+  const mergedFix = [`PUT ${api}/pulls/9/merge`, dispatchCall, deleteCall("fix/autopilot-revert")]
+
+  test("main에 CI 실행이 없으면 부르고 기다린다", () => {
+    for (const answer of [runs(), runs(ciRun({ head_sha: mainSha }))]) {
+      const result = run({ ...ready(), [runsRead(mainSha)]: answer })
+      assert.strictEqual(result.status, 0, result.output)
+      assert.deepStrictEqual(result.writes, [dispatchCall])
+    }
   })
 
-  test("머지된 PR로 다시 돌리면, 머지 커밋이 head인데 실행이 없을 때 CI를 부른다", () => {
-    const result = run(rerun(mergeSha, 0))
-    assert.strictEqual(result.status, 0, result.output)
-    assert.deepStrictEqual(result.writes, [dispatchCall])
+  test("main의 CI나 배포가 도는 중이면 기다린다", () => {
+    const running = { status: "in_progress", conclusion: null }
+    refuses({ ...ready(), [runsRead(mainSha)]: runs(mainRun(running)) }, /기다린다/)
+    refuses(
+      { ...ready(), [checksRead(mainSha)]: checks(preview(), preview({ id: 2, ...running })) },
+      /기다린다/,
+    )
   })
 
-  test("머지된 PR로 다시 돌려도 실행이 있으면 부르지 않는다", () => {
-    const result = run(rerun(mergeSha, 1))
-    assert.strictEqual(result.status, 0, result.output)
-    assert.ok(result.calls.includes(mainRunsRead))
-    assert.deepStrictEqual(result.writes, [])
+  const broken: [string, Record<string, Answer[]>][] = [
+    ["CI 실패", { [runsRead(mainSha)]: runs(mainRun({ conclusion: "failure" })) }],
+    ["배포 실패", { [checksRead(mainSha)]: checks(preview({ conclusion: "failure" })) }],
+  ]
+  for (const [name, change] of broken) {
+    test(`${name}이면 다른 PR은 머지하지 않는다`, () =>
+      refuses({ ...ready(), ...change }, /고장 나/))
+    test(`${name}이어도 고치는 PR은 머지한다`, () => {
+      const result = run({ ...fixReady(), ...change })
+      assert.strictEqual(result.status, 0, result.output)
+      assert.deepStrictEqual(result.writes, mergedFix)
+    })
+  }
+
+  test("workflow_dispatch로 다시 돌린 CI가 성공했으면 정상이다", () => {
+    const again = mainRun({
+      id: 2,
+      event: "workflow_dispatch",
+      created_at: "2026-12-10T07:00:00Z",
+    })
+    merges({ ...ready(), [runsRead(mainSha)]: runs(mainRun({ conclusion: "failure" }), again) })
   })
 
-  test("main이 그 머지 커밋에서 옮겨 갔으면 부르지 않는다", () => {
-    const result = run(rerun("c".repeat(40), 0))
+  test("배포 검사가 아직 없으면 CI만 본다", () => {
+    merges({ ...ready(), [checksRead(mainSha)]: checks() })
+  })
+
+  test("한 번에 하나만, 고치는 PR부터 머지한다", () => {
+    const result = run(fixReady())
     assert.strictEqual(result.status, 0, result.output)
-    assert.deepStrictEqual(result.writes, [])
+    assert.deepStrictEqual(result.writes, mergedFix)
+  })
+
+  test("조건이 어긋난 PR은 건너뛰고 다음 것을 머지한다", () => {
+    const next = { number: 8, ...head({ ref: "content/next", sha: baseSha }) }
+    const result = run({
+      ...ready({ mergeable: false }),
+      [pullList]: [{ body: [pull(), pull(next)] }],
+      [`GET ${api}/pulls/8`]: [{ body: pull(next) }],
+      [runsRead(baseSha)]: runs(ciRun({ head_sha: baseSha })),
+      [`GET ${api}/pulls/8/files?per_page=100&page=1`]: [{ body: [file("content/a.md")] }],
+      [`PUT ${api}/pulls/8/merge`]: [{}],
+      [deleteCall("content/next")]: [{}],
+    })
+    assert.strictEqual(result.status, 0, result.output)
+    assert.strictEqual(result.writes[0], `PUT ${api}/pulls/8/merge`)
+    assert.strictEqual(result.writes.length, 3)
   })
 })
 
@@ -547,15 +583,25 @@ describe("workflow", () => {
     path.join(here, "..", "..", ".github", "workflows", "auto-merge.yml"),
     "utf8",
   )
-  const steps: { uses?: string; run?: string; with?: Record<string, unknown> }[] =
-    YAML.parse(source).jobs["auto-merge"].steps
+  const job = YAML.parse(source).jobs["auto-merge"]
+  const steps: { uses?: string; run?: string; with?: Record<string, unknown> }[] = job.steps
+
+  test("저장소 변수를 켰을 때만 돌고, PR이 고르는 workflow로 돌지 않는다", () => {
+    assert.match(job.if, /^vars\.AUTO_MERGE == 'true' && /)
+    assert.deepStrictEqual(Object.keys(YAML.parse(source).on), [
+      "workflow_run",
+      "check_run",
+      "schedule",
+      "workflow_dispatch",
+    ])
+  })
 
   test("이벤트 값을 셸에 넣지 않고, 기본 브랜치만 받는다", () => {
     for (const step of steps) assert.doesNotMatch(step.run ?? "", /\$\{\{/)
     const checkout = steps.filter((step) => step.uses?.startsWith("actions/checkout@"))
     assert.strictEqual(checkout.length, 1)
     assert.deepStrictEqual(checkout[0].with, {
-      ref: "${{ github.event.repository.default_branch }}",
+      ref: "main",
       "persist-credentials": false,
     })
   })

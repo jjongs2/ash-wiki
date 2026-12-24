@@ -3,15 +3,6 @@
     "baseRef": "head"
   },
   "permissions": {
-    "allow": [
-      "Bash(gh api -X POST repos/jjongs2/ash-wiki/issues/*/labels -f 'labels[]=자동 병합')",
-      "Bash(gh api -X POST repos/jjongs2/ash-wiki/issues/*/labels -f 'labels[]=in-progress')",
-      "Bash(gh api -X POST repos/jjongs2/ash-wiki/issues/*/labels -f 'labels[]=ready-for-human')",
-      "Bash(gh api -X POST repos/jjongs2/ash-wiki/issues/*/labels -f 'labels[]=needs-triage')",
-      "Bash(gh api -X DELETE repos/jjongs2/ash-wiki/issues/*/labels/자동%20병합)",
-      "Bash(gh api -X DELETE repos/jjongs2/ash-wiki/issues/*/labels/in-progress)",
-      "Bash(gh api -X DELETE repos/jjongs2/ash-wiki/issues/*/labels/ready-for-agent)"
-    ],
     "deny": [
       "Bash(gh pr merge*)",
       "Bash(gh pr -* merge*)",
