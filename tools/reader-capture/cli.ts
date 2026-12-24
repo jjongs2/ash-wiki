@@ -163,7 +163,8 @@ async function main() {
   const local = values.site === undefined ? undefined : await serve(path.resolve(values.site))
   const base = (local?.base ?? siteUrl()).replace(/\/$/, "")
   fs.mkdirSync(path.join(out, "linked"), { recursive: true })
-  const browser = await chromium.launch()
+  // 클라우드 세션에는 다른 판의 Chromium만 있어 경로로 받는다. 없으면 Playwright가 찾는 판을 쓴다.
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
   try {
     const pages = []
     const linked = new Set<string>()
