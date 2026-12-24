@@ -15,6 +15,7 @@ const repo = "jjongs2/ash-wiki"
 const api = `repos/${repo}`
 const sha = "a".repeat(40)
 const mergeSha = "b".repeat(40)
+const baseSha = "d".repeat(40)
 
 const mergeCall = `PUT ${api}/pulls/7/merge`
 const dispatchCall = `POST ${api}/actions/workflows/ci.yml/dispatches`
@@ -25,6 +26,7 @@ const runsRead = `GET ${api}/actions/runs?head_sha=${sha}&event=pull_request&per
 const checksRead = `GET ${api}/commits/${sha}/check-runs?check_name=Cloudflare%20Pages&filter=all&per_page=100`
 const filesRead = (page: number) => `GET ${api}/pulls/7/files?per_page=100&page=${page}`
 const eventsRead = `GET ${api}/issues/7/events?per_page=100&page=1`
+const packageRead = (ref: string) => `GET ${api}/contents/package.json?ref=${ref}`
 const mainRead = `GET ${api}/git/ref/heads/main`
 const mainRunsRead = `GET ${api}/actions/workflows/ci.yml/runs?head_sha=${mergeSha}&per_page=1`
 
@@ -44,7 +46,7 @@ const pull = (changes: object = {}) => ({
   user: { login: "jjongs2" },
   labels: [{ name: "자동 병합" }],
   head: { ref: "content/news", sha, repo: { full_name: repo } },
-  base: { ref: "main" },
+  base: { ref: "main", sha: baseSha },
   ...changes,
 })
 const head = (changes: object) => ({
@@ -75,13 +77,18 @@ const preview = (changes: object = {}) => ({
 })
 const checks = (...list: object[]) => [{ body: { total_count: list.length, check_runs: list } }]
 
-const labeled = (created_at: string, name = "자동 병합") => ({
+const labeled = (created_at: string, name = "자동 병합", login = "jjongs2") => ({
   event: "labeled",
   label: { name },
+  actor: { login },
   created_at,
 })
 
-const file = (filename: string, previous_filename?: string) => ({ filename, previous_filename })
+const file = (filename: string, previous_filename?: string) => ({
+  filename,
+  previous_filename,
+  status: previous_filename ? "renamed" : "modified",
+})
 const many = (count: number) => Array.from({ length: count }, (_, i) => file(`content/${i}.md`))
 
 // 조건이 모두 맞는 PR. 시험마다 어긋날 것만 덮어쓴다.
@@ -181,14 +188,14 @@ describe("머지 조건", { concurrency: true }, () => {
     assert.deepStrictEqual(argsOf(dispatchCall).slice(4), ["-f", "ref=main"])
   })
 
-  test("Dependabot PR은 미리보기가 성공하면 package.json을 바꿔도 머지한다", () => {
-    merges({ ...dependabotReady(), [filesRead(1)]: [{ body: [file("package.json")] }] })
+  test("Dependabot PR은 미리보기가 성공하면 머지한다", () => {
+    merges(dependabotReady())
   })
 
   const pulls: [string, object, RegExp][] = [
     ["1. 다른 저장소의 브랜치", head({ repo: { full_name: "other/ash-wiki" } }), /저장소의 브랜치/],
     ["1. 지워진 fork", head({ repo: null }), /저장소의 브랜치/],
-    ["1. main이 아닌 base", { base: { ref: "dev" } }, /main으로/],
+    ["1. main이 아닌 base", { base: { ref: "dev", sha: baseSha } }, /main으로/],
     ["1. 초안", { draft: true }, /초안/],
     ["2. 라벨 없음", { labels: [] }, /라벨이 없다/],
     [
@@ -256,7 +263,12 @@ describe("머지 조건", { concurrency: true }, () => {
     "tools/check-new/x.ts",
     "CONTRIBUTING.md",
     "ticket-runner.json",
-    "package.json",
+    "CLAUDE.local.md",
+    "content/deep/CLAUDE.local.md",
+    ".node-version",
+    "tools/repo.ts",
+    "tools/edition-status/cli.ts",
+    "tools/edition-status/coverage.ts",
   ]
   for (const name of blocked)
     test(`5. 막는 파일 ${name}은 job을 실패로 끝낸다`, () =>
@@ -274,11 +286,101 @@ describe("머지 조건", { concurrency: true }, () => {
       "tools/check.ts",
       "tools/checks/a.ts",
       "docs/CONTRIBUTING.md",
+      "tools/edition-status/issues.ts",
+      "plugins/graph/package.json",
     ]
     merges({
       ...ready({ changed_files: names.length }),
       [filesRead(1)]: [{ body: names.map((name) => file(name)) }],
     })
+  })
+
+  const manifest = {
+    name: "wiki",
+    scripts: { check: "npm test" },
+    dependencies: { ws: "^8.22.0", diff: "~9.0.0" },
+    devDependencies: { tsx: ">=4.21.0 <5" },
+  }
+  const contents = (json: object) => [
+    { body: { content: Buffer.from(JSON.stringify(json)).toString("base64") } },
+  ]
+  const changingPackage = (after: object, author = "jjongs2"): Record<string, Answer[]> => ({
+    ...ready({ user: { login: author } }),
+    [filesRead(1)]: [{ body: [file("package.json")] }],
+    [packageRead(baseSha)]: contents(manifest),
+    [packageRead(sha)]: contents(after),
+  })
+  const withDependencies = (dependencies: object) => ({ ...manifest, dependencies })
+
+  for (const author of ["jjongs2", "dependabot[bot]"]) {
+    test(`5. ${author}의 PR에서 버전 값만 바뀐 package.json은 머지한다`, () => {
+      const values = ["^8.23.0", "~8.0.0", ">=8.1.0 || ^9.0.0-rc.1", "8.0.0 - 9.0.0", "8.23.0"]
+      for (const ws of values)
+        merges(
+          changingPackage(
+            {
+              devDependencies: manifest.devDependencies,
+              dependencies: { diff: "~9.0.0", ws },
+              scripts: manifest.scripts,
+              name: "wiki",
+            },
+            author,
+          ),
+        )
+    })
+    test(`5. ${author}의 PR에서 scripts를 바꾸면 job이 실패한다`, () =>
+      refuses(
+        changingPackage({ ...manifest, scripts: { check: "true" } }, author),
+        /막는 파일이 있다: "package.json"/,
+        1,
+      ))
+  }
+
+  const refused: [string, object][] = [
+    ["git", withDependencies({ ws: "git+https://example.com/ws.git", diff: "~9.0.0" })],
+    ["GitHub 약식", withDependencies({ ws: "other/ws", diff: "~9.0.0" })],
+    ["file", withDependencies({ ws: "file:./ws", diff: "~9.0.0" })],
+    ["npm alias", withDependencies({ ws: "npm:other@1.0.0", diff: "~9.0.0" })],
+    ["URL", withDependencies({ ws: "https://example.com/ws.tgz", diff: "~9.0.0" })],
+    ["dist-tag", withDependencies({ ws: "latest", diff: "~9.0.0" })],
+    ["이름 추가", withDependencies({ ...manifest.dependencies, evil: "1.0.0" })],
+    ["이름 삭제", withDependencies({ ws: "^8.22.0" })],
+    ["이름 바꿈", withDependencies({ wss: "^8.22.0", diff: "~9.0.0" })],
+    ["절 삭제", { ...manifest, devDependencies: undefined }],
+    ["다른 키 추가", { ...manifest, overrides: { ws: "1.0.0" } }],
+  ]
+  for (const [name, after] of refused)
+    test(`5. package.json: ${name}은 막는다`, () => refuses(changingPackage(after), /막는 파일/, 1))
+
+  test("5. package.json의 이름을 바꾸거나 파일 종류를 바꾸면 막는다", () => {
+    for (const entry of [
+      file("old.json", "package.json"),
+      { ...file("package.json"), status: "changed" },
+    ])
+      refuses({ ...ready(), [filesRead(1)]: [{ body: [entry] }] }, /막는 파일/, 1)
+  })
+
+  test("5. package.json 내용을 읽지 못하면 머지하지 않는다", () => {
+    const routes = changingPackage(manifest)
+    routes[packageRead(sha)] = [{ error: "gh: Not Found (HTTP 404)" }]
+    refuses(routes, /HTTP 404/, 1)
+  })
+
+  test("6. 마지막으로 붙인 사람이 저장소 소유자가 아니면 머지하지 않는다", () => {
+    const events = [
+      labeled("2026-12-10T06:30:00Z"),
+      labeled("2026-12-10T07:00:00Z", "자동 병합", "stranger"),
+    ]
+    refuses({ ...ready(), [eventsRead]: [{ body: events }] }, /소유자가 붙이지/)
+  })
+
+  test("머지 직전에 다시 읽어 조건이 어긋났으면 머지하지 않고 0으로 끝낸다", () => {
+    for (const [changes, reason] of [
+      [{ labels: [] }, /라벨이 없다/],
+      [{ draft: true }, /초안/],
+      [{ state: "closed" }, /열린 PR이 아니다/],
+    ] as const)
+      refuses({ ...ready(), [pullRead]: [{ body: pull() }, { body: pull(changes) }] }, reason)
   })
 
   test("5. 100개를 넘으면 페이지를 넘겨 뒤쪽의 막는 파일을 찾는다", () => {
@@ -344,7 +446,7 @@ describe("머지와 그 뒤", { concurrency: true }, () => {
   test("머지 응답을 잃어도 이미 머지됐으면 CI를 부른다", () => {
     const result = run({
       ...ready(),
-      [pullRead]: [{ body: pull() }, { body: merged }],
+      [pullRead]: [{ body: pull() }, { body: pull() }, { body: merged }],
       [mergeCall]: [{ error: "unexpected EOF" }],
     })
     assert.strictEqual(result.status, 0, result.output)
@@ -371,14 +473,16 @@ describe("머지와 그 뒤", { concurrency: true }, () => {
     assert.deepStrictEqual(result.writes, [mergeCall, mergeCall, mergeCall])
   })
 
-  test("실패한 사이에 head가 옮겨 갔으면 다시 하지 않는다", () => {
-    const result = run({
-      ...ready(),
-      [pullRead]: [{ body: pull() }, { body: pull(head({ sha: mergeSha })) }],
-      [mergeCall]: [{ error: "gh: Head branch was modified (HTTP 409)" }],
-    })
-    assert.strictEqual(result.status, 1, result.output)
-    assert.deepStrictEqual(result.writes, [mergeCall])
+  test("실패한 사이에 조건이 어긋났으면 다시 하지 않고 0으로 끝낸다", () => {
+    for (const changes of [head({ sha: mergeSha }), { labels: [] }]) {
+      const result = run({
+        ...ready(),
+        [pullRead]: [{ body: pull() }, { body: pull() }, { body: pull(changes) }],
+        [mergeCall]: [{ error: "gh: (HTTP 405)" }],
+      })
+      assert.strictEqual(result.status, 0, result.output)
+      assert.deepStrictEqual(result.writes, [mergeCall])
+    }
   })
 
   test("브랜치가 이미 지워졌어도 CI를 부르고 성공한다", () => {
