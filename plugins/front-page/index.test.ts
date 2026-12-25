@@ -71,6 +71,27 @@ describe("frontPage", () => {
   })
 })
 
+describe("frontPage의 주제별 페이지", () => {
+  test("다른 주제 페이지의 링크를 많이 받은 것부터, 같으면 제목의 한국어 순서로 준다", () => {
+    const linked = (slug: string, ...links: string[]) => ({ ...page(slug, "network/can"), links })
+    const { topicPages } = frontPage({
+      pages: [
+        linked("나", "다"),
+        linked("가", "다", "다"),
+        linked("다", "다"),
+        // 대문, 태그 목록, 주간 소식의 링크는 세지 않는다
+        { ...page("index"), links: ["나"] },
+        { ...page("tags/network/can"), links: ["나"] },
+        { ...page("news/2026-w40"), links: ["나"] },
+      ],
+    })
+    assert.deepStrictEqual(
+      topicPages["network/can"].map(({ slug }) => slug),
+      ["다", "가", "나"],
+    )
+  })
+})
+
 describe("frontPage의 최근 변경", () => {
   // 주간 소식, 태그 목록, 대문도 지금 있는 페이지라, 빠지는 까닭이 "사라진 페이지"가 아니게 한다
   const pages = [

@@ -18,6 +18,7 @@
 // 빌드가 이 파일을 Node의 type stripping으로 불러오므로, 타입만 지우면 돌아가는 문법만 쓴다. enum, namespace,
 // parameter property를 쓰지 않고, 타입은 import type으로 가져온다.
 import { execFileSync } from "node:child_process"
+import fs from "node:fs"
 import path from "node:path"
 import type { Element, ElementContent, Root } from "hast"
 import { ContentBody } from "@quartz-community/content-page"
@@ -26,6 +27,12 @@ import type { QuartzComponent, QuartzComponentProps } from "../../quartz/compone
 import type { QuartzPageTypePlugin } from "../../quartz/plugins/types"
 import type { FullSlug } from "../../quartz/util/path"
 import type { WeeklyNewsData } from "../weekly-news/index"
+import type { CarTopic } from "./car"
+
+// 빌드는 이 파일을 Node로 바로 불러와 상대 import에 .ts 확장자가 있어야 하는데, tsconfig가 그 꼴을 받지 않는다.
+const { carFigure }: typeof import("./car") = await import(
+  new URL("./car.ts", import.meta.url).href
+)
 
 export const manifest = {
   name: "front-page",
@@ -39,6 +46,7 @@ export interface FrontPagePage {
   slug: string
   title: string
   tags: string[]
+  links?: string[] // 이 페이지가 링크하는 slug
 }
 
 // 커밋 하나. date는 ISO 8601 시각이고, files는 content 폴더 기준 경로(`can-frame.md`)다. added는 files 가운데
@@ -106,6 +114,8 @@ function localDay(time: number): string {
  * - 주제별 페이지 수: 주제 태그(<구역>/<주제>)마다 그 태그나 하위 태그를 단 페이지 수. 태그 목록 페이지가
  *   보이는 목록과 같다. 페이지 하나는 한 주제에 한 번만 세고, 여러 주제에 걸치면 주제마다 센다. 구역 태그만
  *   단 페이지는 어느 주제에도 세지 않는다. 태그 목록 페이지(tags/)와 대문은 세지 않는다.
+ * - 주제별 페이지: 위와 같은 페이지를, 다른 주제 페이지의 링크를 많이 받은 것부터 준다. 같으면 제목의 한국어
+ *   정렬이다. 페이지 하나가 여러 번 링크해도 한 번으로 센다.
  * - 최근 변경: `content:` 커밋을 제목 끝의 PR 번호(`(#N)`)로 묶는다. 번호가 없는 커밋은 따로 묶는다. 묶음의
  *   제목은 타입과 번호를 뗀 커밋 제목이고, 날짜는 묶음에서 가장 늦은 커밋의 시각이다. 바뀐 페이지는 지금
  *   있는 페이지 가운데 대문, 태그 목록, 주간 소식이 아닌 것만 세고, 그런 페이지가 없는 묶음은 뺀다. bib/처럼
@@ -126,10 +136,11 @@ export function frontPage(input: {
   commits?: FrontPageCommit[]
 }): {
   topicCounts: Record<string, number>
+  topicPages: Record<string, FrontPagePage[]>
   latestNews: LatestNews | null
   recentChanges: RecentDay[]
 } {
-  const topicCounts: Record<string, number> = {}
+  const topicPages: Record<string, FrontPagePage[]> = {}
   for (const page of input.pages) {
     if (!isTopicPage(page.slug)) continue
     const topics = new Set<string>()
@@ -137,17 +148,39 @@ export function frontPage(input: {
       const [region, topic] = tag.split("/")
       if (topic) topics.add(`${region}/${topic}`)
     }
-    for (const topic of topics) topicCounts[topic] = (topicCounts[topic] ?? 0) + 1
+    for (const topic of topics) (topicPages[topic] ??= []).push(page)
   }
+  const inbound = inboundLinks(input.pages)
+  for (const pages of Object.values(topicPages))
+    pages.sort(
+      (a, b) =>
+        (inbound.get(b.slug) ?? 0) - (inbound.get(a.slug) ?? 0) ||
+        a.title.localeCompare(b.title, "ko", { numeric: true }),
+    )
+  const topicCounts = Object.fromEntries(
+    Object.entries(topicPages).map(([topic, pages]) => [topic, pages.length]),
+  )
   const latest = (input.news ?? []).reduce<FrontPageIssue | null>(
     (latest, issue) => (latest === null || issue.week > latest.week ? issue : latest),
     null,
   )
   return {
     topicCounts,
+    topicPages,
     latestNews: latest && { ...latest, days: newsDays(latest.items) },
     recentChanges: recentChanges(input.pages, input.commits ?? []),
   }
+}
+
+// 주제 페이지마다 그 페이지로 링크하는 다른 주제 페이지의 수
+function inboundLinks(pages: FrontPagePage[]): Map<string, number> {
+  const inbound = new Map<string, number>()
+  for (const page of pages) {
+    if (!isChangedPage(page.slug)) continue
+    for (const target of new Set(page.links))
+      if (target !== page.slug) inbound.set(target, (inbound.get(target) ?? 0) + 1)
+  }
+  return inbound
 }
 
 function newsDays(items: FrontPageNewsItem[]): LatestNews["days"] {
@@ -651,6 +684,50 @@ export function decorateRegionTable(tree: Root, topicCounts: Record<string, numb
   }
 }
 
+// 구역 표에 적은 차례대로 읽은 주제. 이름은 표의 표시 이름이다.
+export function regionTopics(
+  table: Element,
+  topicPages: Record<string, FrontPagePage[]>,
+): CarTopic[] {
+  const topics: CarTopic[] = []
+  for (const link of elements(table, "a")) {
+    const tag = linkedTag(link)
+    const [first] = link.children
+    if (!tag?.includes("/") || first?.type !== "text") continue
+    const pages = topicPages[tag] ?? []
+    const href = (slug: string) => resolveRelative("index" as FullSlug, slug as FullSlug)
+    topics.push({
+      tag,
+      name: first.value,
+      href: href(`tags/${tag}`),
+      count: pages.length,
+      pages: pages.map(({ slug, title }) => ({ slug, title, href: href(slug) })),
+    })
+  }
+  return topics
+}
+
+// 구역 표가 든 자리에 전장 배치도를 두고, 표는 그 아래에 접는다.
+function withCar(
+  node: Root["children"][number],
+  topicPages: Record<string, FrontPagePage[]>,
+): Root["children"] {
+  if (node.type !== "element") return [node]
+  const table = [node, ...elements(node, "table")].find(
+    (element) =>
+      element.tagName === "table" &&
+      Array.isArray(element.properties.className) &&
+      element.properties.className.includes("front-regions"),
+  )
+  const car = table && carFigure(regionTopics(table, topicPages))
+  if (!car) return [node]
+  const fold = el("details", { className: ["front-regions-fold"] }, [
+    el("summary", {}, [text("구역별로 보기")]),
+    node,
+  ])
+  return [car, fold]
+}
+
 // 최근 변경 묶음을 찾으려고 거슬러 읽는 커밋 수. content 폴더를 건드린 커밋만 센다.
 const COMMIT_SCAN_LIMIT = 200
 
@@ -883,6 +960,7 @@ const FrontPageBody = () => {
       slug: file.slug ?? "",
       title: String(file.frontmatter?.title ?? ""),
       tags: (file.frontmatter?.tags ?? []) as string[],
+      links: (file.links ?? []) as string[],
     }))
     const news: FrontPageIssue[] = []
     const regionNames = new Map<string, string>()
@@ -907,19 +985,25 @@ const FrontPageBody = () => {
         regionNames.set(tag, String(file.frontmatter?.title ?? tag))
     }
     const commits = readCommits(props.ctx.argv.directory)
-    const { topicCounts, latestNews, recentChanges } = frontPage({ pages, news, commits })
+    const { topicCounts, topicPages, latestNews, recentChanges } = frontPage({
+      pages,
+      news,
+      commits,
+    })
     if (props.tree.type !== "root") return Body(props)
     const tree = props.tree as Root
     decorateRegionTable(tree, topicCounts)
-    if (latestNews === null && recentChanges.length === 0) return Body(props)
-    // 트리를 새로 만들어 붙인다. 원래 트리에 붙이면 다시 그릴 때(--serve) 2단이 거듭 붙는다.
+    // 트리를 새로 만들어 붙인다. 원래 트리에 붙이면 다시 그릴 때(--serve) 배치도와 2단이 거듭 붙는다.
+    const children: Root["children"] = tree.children.flatMap((node) => withCar(node, topicPages))
+    if (latestNews === null && recentChanges.length === 0)
+      return Body({ ...props, tree: { ...tree, children } as Root })
     const newsContent =
       latestNews === null ? [] : newsColumn(latestNews, regionNames, props.cfg.locale)
     const columns = frontColumns(newsContent, recentColumn(recentChanges, props.cfg.locale))
-    const withColumns: Root = { ...tree, children: [...tree.children, columns] }
+    const withColumns: Root = { ...tree, children: [...children, columns] }
     return Body({ ...props, tree: withColumns })
   }
-  Component.css = CSS + COLUMNS_CSS
+  Component.css = CSS + COLUMNS_CSS + fs.readFileSync(new URL("./car.css", import.meta.url), "utf8")
   return Component
 }
 

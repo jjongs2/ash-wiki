@@ -9,12 +9,14 @@ export interface ColorScheme {
   highlight: string
   textHighlight: string
   // ash-wiki: 구역 색(region-<구역>)과 기타용 중립색(region-other), 왼쪽 사이드바 면의 색(sidebar-<토큰>), 넓은 화면의
-  // 페이지 바깥 색(outside), 좁은 화면 목차 바의 바탕(narrow-toc)이다. 고른 근거와 대비 실측은 docs/palette.md에 있다.
-  // joinStyles가 다른 색처럼 CSS 변수(--region-<구역>, --sidebar-<토큰>, --outside, --narrow-toc)로 싣는다.
+  // 페이지 바깥 색(outside), 좁은 화면 목차 바의 바탕(narrow-toc), 대문 배치도의 색(blueprint, blueprint-<토큰>)이다. 고른 근거와 대비 실측은 docs/palette.md에 있다.
+  // joinStyles가 다른 색처럼 CSS 변수(--region-<구역>, --sidebar-<토큰>, --outside, --narrow-toc, --blueprint-<토큰>)로 싣는다.
   [region: `region-${string}`]: string
   [sidebar: `sidebar-${string}`]: string
   outside?: string
   "narrow-toc"?: string
+  blueprint?: string
+  [blueprint: `blueprint-${string}`]: string
 }
 
 interface Colors {
@@ -205,8 +207,8 @@ function hexToHsl(hex: string): { h: number; s: number; l: number } {
   return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) }
 }
 
-// ash-wiki: 구역 색, 사이드바 면의 색, 페이지 바깥 색, 목차 바의 바탕을 CSS 변수 선언으로 늘어놓는다(ColorScheme의
-// region-<구역>, sidebar-<토큰>, outside, narrow-toc).
+// ash-wiki: 구역 색, 사이드바 면의 색, 페이지 바깥 색, 목차 바의 바탕, 대문 배치도의 색을 CSS 변수 선언으로 늘어놓는다(ColorScheme의
+// region-<구역>, sidebar-<토큰>, outside, narrow-toc, blueprint, blueprint-<토큰>).
 function extraVariables(scheme: ColorScheme) {
   return Object.entries(scheme)
     .filter(
@@ -214,7 +216,8 @@ function extraVariables(scheme: ColorScheme) {
         token.startsWith("region-") ||
         token.startsWith("sidebar-") ||
         token === "outside" ||
-        token === "narrow-toc",
+        token === "narrow-toc" ||
+        token.startsWith("blueprint"),
     )
     .map(([token, color]) => `  --${token}: ${color};`)
     .join("\n")
