@@ -1,0 +1,311 @@
+/* ash-wiki: 대문의 전장 배치도(car.ts). 색은 새로 두지 않는다. 차는 회색 선으로 그리고, 고르거나 가리킨 주제만 그
+   구역 색(--region)으로 켠다. 까닭은 docs/palette.md의 구역 색 절에 있다.
+   폭은 화면이 아니라 본문 칸으로 가른다. 본문 칸은 화면이 넓어져 사이드바가 늘어설 때 오히려 좁아지기 때문이다. */
+.front-car {
+  container-type: inline-size;
+  margin-block: 1.25rem 0;
+}
+.front-car-drawing {
+  position: relative;
+}
+.front-car svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* 선은 세 단계다. 차체와 부품, 배선, 그리고 뒤로 물러난 보조선과 지시선 */
+.front-car svg path,
+.front-car svg rect {
+  fill: none;
+  stroke: var(--front-car-on, var(--gray));
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition:
+    stroke 0.15s,
+    fill 0.15s;
+}
+.front-car svg .front-car-box,
+.front-car svg .front-car-area {
+  fill: color-mix(in srgb, var(--region, var(--gray)) var(--front-car-tint, 0%), var(--light));
+}
+.front-car svg .front-car-backbone {
+  stroke-width: 2.5;
+}
+.front-car svg .front-car-thin,
+.front-car svg .front-car-lead {
+  stroke: var(--front-car-on, color-mix(in srgb, var(--gray) 45%, var(--light)));
+  stroke-width: 1;
+}
+.front-car svg .front-car-guard {
+  stroke-dasharray: 5 4;
+}
+.front-car svg .front-car-beam {
+  fill: color-mix(in srgb, var(--front-car-on, var(--gray)) var(--front-car-beam, 9%), transparent);
+  stroke: none;
+}
+.front-car svg .front-car-lead {
+  stroke-width: var(--front-car-lead, 1);
+}
+.front-car-dot {
+  fill: var(--region);
+  stroke: var(--light);
+  stroke-width: 1.5;
+}
+/* 고른 Ethernet의 선에 신호가 몇 초 흐르고 사라진다 */
+.front-car svg .front-car-pulse {
+  stroke: var(--light);
+  stroke-dasharray: 4 16;
+  opacity: 0;
+  animation: var(--front-car-flow, none) 4s linear;
+}
+@keyframes front-car-flow {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -160;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .front-car svg .front-car-pulse {
+    animation: none;
+  }
+}
+
+.front-car-label {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.15rem 0.2rem;
+  border-radius: 3px;
+  color: var(--front-car-on, var(--dark));
+  font-size: 1rem;
+  line-height: 1.25;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.front-car-label input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.front-car-name {
+  font-weight: 600;
+}
+.front-car-count {
+  color: var(--front-car-on, var(--gray));
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
+/* 고른 이름표의 바탕은 구역 칩과 같다 */
+.front-car-label:has(input:checked) {
+  background-color: color-mix(in srgb, var(--region) 8%, transparent);
+}
+.front-car-label:has(input:focus-visible) {
+  outline: 2px solid var(--secondary);
+  outline-offset: 1px;
+}
+.front-car-hotspot {
+  position: absolute;
+  cursor: pointer;
+}
+
+/* 좁은 칸: 차가 서고 이름표가 양옆에 선다 */
+.front-car svg.front-car-wide {
+  display: none;
+}
+.front-car-drawing {
+  max-width: 30rem;
+  margin-inline: auto;
+}
+.front-car-label {
+  left: var(--tall-x);
+  top: var(--tall-y);
+  /* 칸이 360px 화면만큼 좁아도 "사이버보안"이 한 줄에 든다 */
+  max-width: 21.5%;
+  font-size: clamp(0.8rem, 4.1cqi, 0.9rem);
+  transform: translateY(-50%);
+}
+.front-car-label.left {
+  transform: translate(-100%, -50%);
+  text-align: right;
+}
+.front-car-hotspot {
+  left: var(--tall-x);
+  top: var(--tall-y);
+  width: var(--tall-w);
+  height: var(--tall-h);
+}
+
+/* 부품이 아닌 주제의 줄. 구역 표의 행 선과 같은 선으로 위아래를 긋는다. */
+.front-car-titleblock {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+  border-block: 1px solid var(--lightgray);
+}
+.front-car-titleblock:empty {
+  display: none;
+}
+.front-car-titleblock .front-car-label {
+  position: relative;
+  inset: auto;
+  flex: 1 1 5.75rem;
+  max-width: none;
+  margin: 0.3rem;
+  text-align: center;
+  transform: none;
+}
+
+/* 목록은 모두 한 자리에 겹쳐 두고 제목을 한 줄로 줄여, 다른 주제를 골라도 아래 내용이 움직이지 않는다 */
+.front-car-panels {
+  display: grid;
+  margin-top: 1rem;
+}
+.front-car-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: var(--front-car-shown, hidden);
+}
+.front-car-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.35rem;
+}
+.front-car-panel .front-car-title strong {
+  color: var(--dark);
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+.front-car-title a.internal {
+  margin-left: auto;
+  color: var(--secondary);
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+.front-car-title a.internal:hover {
+  color: var(--tertiary);
+}
+.front-car-panel ul {
+  columns: 2;
+  column-gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.front-car-panel li {
+  break-inside: avoid;
+  margin: 0;
+}
+.front-car-panel a.internal {
+  padding: 0;
+  background-color: transparent;
+  font-weight: 400;
+  text-decoration: none;
+}
+.front-car-panel li a.internal {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.25rem;
+  color: var(--dark);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.front-car-panel li a.internal:hover {
+  color: var(--secondary);
+}
+.front-car-panel a.internal:hover {
+  text-decoration: underline;
+}
+
+/* 좁은 칸에서는 긴 주제 이름 옆에 구역 칩까지 들지 않는다 */
+@container (max-width: 559.98px) {
+  .front-car-title .news-chip {
+    display: none;
+  }
+  .front-car-panel .front-car-title strong {
+    font-size: 1.2rem;
+  }
+}
+
+/* 넓은 칸: 차가 눕고 이름표가 위아래에 선다 */
+@container (min-width: 560px) {
+  .front-car svg.front-car-wide {
+    display: block;
+  }
+  .front-car svg.front-car-tall {
+    display: none;
+  }
+  .front-car-drawing {
+    max-width: none;
+  }
+  .front-car-drawing .front-car-label {
+    left: var(--wide-x);
+    top: var(--wide-y);
+    width: max-content;
+    max-width: none;
+    text-align: center;
+  }
+  .front-car-drawing .front-car-label.up {
+    transform: translate(-50%, -100%);
+  }
+  .front-car-drawing .front-car-label.down {
+    transform: translate(-50%, 0);
+  }
+  .front-car-hotspot {
+    left: var(--wide-x);
+    top: var(--wide-y);
+    width: var(--wide-w);
+    height: var(--wide-h);
+  }
+  .front-car-panel ul {
+    columns: 3;
+  }
+}
+@container (min-width: 700px) {
+  .front-car-drawing .front-car-label {
+    font-size: 1rem;
+  }
+}
+
+/* 배치도의 원본인 구역 표는 접어 둔다. 구역의 링크와 모든 주제를 글로 한 번에 볼 수 있다. */
+.front-regions-fold {
+  margin-block: 0.5rem 0;
+}
+.front-regions-fold > summary {
+  display: inline-block;
+  padding-block: 0.25rem;
+  color: var(--gray);
+  font-size: 0.85em;
+  cursor: pointer;
+}
+.front-regions-fold > summary:hover {
+  color: var(--secondary);
+}
+
+/* :has()가 없는 브라우저는 도면을 숨기고 주제마다의 목록을 모두 편다 */
+@supports not selector(:has(a)) {
+  .front-car-sheet {
+    display: none;
+  }
+  .front-car-panel {
+    grid-area: auto;
+    visibility: visible;
+  }
+}
