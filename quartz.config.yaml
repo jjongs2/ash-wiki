@@ -60,11 +60,6 @@ configuration:
         sidebar-highlight: rgba(156, 192, 255, 0.12)
         outside: "#e6ebf2"
         narrow-toc: "#ecf0f6"
-        blueprint: "#1d459c"
-        blueprint-grid: "#2b53ac"
-        blueprint-ink: "#ffffff"
-        blueprint-soft: "#c3d3f5"
-        blueprint-hot: "#ffd84a"
       darkMode:
         light: "#0f1318"
         lightgray: "#25292f"
@@ -92,11 +87,6 @@ configuration:
         sidebar-highlight: rgba(156, 192, 255, 0.12)
         outside: "#090c10"
         narrow-toc: "#181c22"
-        blueprint: "#0c1d45"
-        blueprint-grid: "#142957"
-        blueprint-ink: "#e6edfb"
-        blueprint-soft: "#8fa9dd"
-        blueprint-hot: "#ffd84a"
 plugins:
   - source: "@quartz-community/created-modified-date"
     enabled: true

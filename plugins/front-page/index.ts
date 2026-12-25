@@ -690,15 +690,21 @@ export function regionTopics(
   topicPages: Record<string, FrontPagePage[]>,
 ): CarTopic[] {
   const topics: CarTopic[] = []
+  let region = ""
   for (const link of elements(table, "a")) {
     const tag = linkedTag(link)
     const [first] = link.children
-    if (!tag?.includes("/") || first?.type !== "text") continue
+    if (!tag || first?.type !== "text") continue
+    if (!tag.includes("/")) {
+      region = first.value
+      continue
+    }
     const pages = topicPages[tag] ?? []
     const href = (slug: string) => resolveRelative("index" as FullSlug, slug as FullSlug)
     topics.push({
       tag,
       name: first.value,
+      region,
       href: href(`tags/${tag}`),
       count: pages.length,
       pages: pages.map(({ slug, title }) => ({ slug, title, href: href(slug) })),
@@ -722,7 +728,7 @@ function withCar(
   const car = table && carFigure(regionTopics(table, topicPages))
   if (!car) return [node]
   const fold = el("details", { className: ["front-regions-fold"] }, [
-    el("summary", {}, [text("구역별로 보기")]),
+    el("summary", {}, [text("구역별로 보기"), chevron()]),
     node,
   ])
   return [car, fold]

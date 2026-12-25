@@ -7,6 +7,7 @@ import { CAR_PAGES_SHOWN, carFigure, type CarTopic } from "./car"
 const topic = (tag: string, name: string, count = 1): CarTopic => ({
   tag,
   name,
+  region: "구역",
   href: `./tags/${tag}`,
   count,
   pages: Array.from({ length: count }, (_, i) => ({

@@ -1,5 +1,5 @@
 // ash-wiki: 대문의 전장 배치도. 위에서 본 자동차 한 대에 주제를 얹고, 고른 주제의 문서를 그 아래에 보인다. 배치와
-// 쓰임은 docs/engine.md의 대문 절에, 색은 docs/palette.md의 배치도 색 절에 있다.
+// 쓰임은 docs/engine.md의 대문 절에, 색은 docs/palette.md의 구역 색 절에 있다.
 //
 // 스크립트를 쓰지 않는다. 이름표는 라디오 단추이고, 고른 주제의 선과 문서 목록은 CSS의 :has()가 켠다. 그래서
 // 화살표 키와 화면 낭독기가 브라우저의 라디오 단추 그대로 돈다.
@@ -13,6 +13,7 @@ import type { Element, ElementContent } from "hast"
 export interface CarTopic {
   tag: string // <구역>/<주제>
   name: string
+  region: string // 구역의 표시 이름
   href: string // 태그 목록 페이지
   count: number
   pages: { title: string; href: string; slug: string }[] // 보일 차례대로
@@ -39,7 +40,7 @@ interface Drawing {
   scale: number
   origin: [number, number]
 }
-const WIDE: Drawing = { name: "wide", width: 790, height: 514, scale: 0.64, origin: [126, 120] }
+const WIDE: Drawing = { name: "wide", width: 790, height: 498, scale: 0.64, origin: [126, 108] }
 const TALL: Drawing = { name: "tall", width: 390, height: 628, scale: 0.48, origin: [94, 108] }
 
 const place = ({ name, scale, origin: [x, y] }: Drawing, u: number, v: number): [number, number] =>
@@ -138,7 +139,7 @@ interface Part {
 const PARTS: Record<string, Part> = {
   "applications/battery-charging": {
     draw: ({ box, line }) => [
-      box(525, 210, 410, 300, "line", 10),
+      box(525, 210, 410, 300, "area", 10),
       ...[1, 2, 3, 4, 5, 6, 7].map((i) =>
         line(`M ${round(320 + i * 51.2)} 60 L ${round(320 + i * 51.2)} 360`, "thin"),
       ),
@@ -231,14 +232,14 @@ const PARTS: Record<string, Part> = {
     tall: ["left", 270],
   },
   "platform/rtos": {
-    draw: ({ box }) => [box(500, 182, 92, 34, "line", 3)],
+    draw: ({ box }) => [box(500, 182, 92, 34, "area", 3)],
     at: [520, 170],
     hit: [[500, 180, 100, 46]],
     wide: ["up", 468],
     tall: ["left", 344],
   },
   "platform/autosar": {
-    draw: ({ box }) => [box(500, 238, 92, 34, "line", 3)],
+    draw: ({ box }) => [box(500, 238, 92, 34, "area", 3)],
     at: [515, 250],
     hit: [[500, 240, 100, 46]],
     wide: ["down", 374],
@@ -288,7 +289,7 @@ const PARTS: Record<string, Part> = {
 }
 
 // 이름표가 지시선과 만나는 줄
-const EDGE = { up: 62, down: 442, left: 84, right: 306 }
+const EDGE = { up: 48, down: 432, left: 84, right: 306 }
 
 const anchor = (drawing: Drawing, part: Part): [number, number] => {
   if (drawing.name === "wide") return [part.wide[1], EDGE[part.wide[0]]]
@@ -296,6 +297,10 @@ const anchor = (drawing: Drawing, part: Part): [number, number] => {
 }
 
 const topicId = (tag: string) => tag.replaceAll("/", "-")
+const regionColor = (tag: string) =>
+  `--region: var(--region-${tag.split("/")[0]}, var(--region-other))`
+// 고르거나 가리켰을 때 함께 켜지는 것. 켜는 규칙은 carFigure가 만든다.
+const lit = (tag: string) => ({ "data-topic": topicId(tag), style: regionColor(tag) })
 
 function drawing(shape: Drawing, topics: CarTopic[]): Element {
   const tools = pen(shape)
@@ -303,7 +308,7 @@ function drawing(shape: Drawing, topics: CarTopic[]): Element {
   const lead = (tag: string, part: Part) => {
     const [x, y] = anchor(shape, part)
     const [toX, toY] = place(shape, ...part.at).map(round)
-    return el("g", { className: ["front-car-part"], "data-topic": topicId(tag) }, [
+    return el("g", { ...lit(tag) }, [
       el("path", { className: ["front-car-lead"], d: `M ${x} ${y} L ${toX} ${toY}` }),
       el("circle", { className: ["front-car-dot"], cx: String(toX), cy: String(toY), r: "3.5" }),
     ])
@@ -318,9 +323,7 @@ function drawing(shape: Drawing, topics: CarTopic[]): Element {
     },
     [
       ...body(tools),
-      ...parts.map(([tag, part]) =>
-        el("g", { className: ["front-car-part"], "data-topic": topicId(tag) }, part.draw(tools)),
-      ),
+      ...parts.map(([tag, part]) => el("g", { ...lit(tag) }, part.draw(tools))),
       ...parts.filter(([tag]) => drawn.has(tag)).map(([tag, part]) => lead(tag, part)),
     ],
   )
@@ -346,7 +349,8 @@ function label(topic: CarTopic, checked: boolean, part?: Part): Element {
     "label",
     {
       className: ["front-car-label", ...(part ? [part.wide[0], part.tall[0]] : [])],
-      ...(part && { style: `${at(WIDE)}; ${at(TALL)}` }),
+      "data-topic": topicId(topic.tag),
+      style: [regionColor(topic.tag), ...(part ? [at(WIDE), at(TALL)] : [])].join("; "),
     },
     [
       el("input", { type: "radio", name: "front-car", id, checked }),
@@ -374,15 +378,17 @@ function hotspots(topic: CarTopic, part: Part): Element[] {
       className: ["front-car-hotspot"],
       htmlFor: [`front-car-${topicId(topic.tag)}`],
       ariaHidden: "true",
+      "data-topic": topicId(topic.tag),
       style: `${at(WIDE)}; ${at(TALL)}`,
     })
   })
 }
 
 function panel(topic: CarTopic): Element {
-  return el("div", { className: ["front-car-panel"], "data-topic": topicId(topic.tag) }, [
+  return el("div", { className: ["front-car-panel"], ...lit(topic.tag) }, [
     el("p", { className: ["front-car-title"] }, [
       el("strong", {}, [text(topic.name)]),
+      el("span", { className: ["news-chip"] }, [text(topic.region)]),
       el("a", { href: topic.href, className: ["internal"], "data-slug": `tags/${topic.tag}` }, [
         text(`${topic.count}쪽 모두 보기`),
       ]),
@@ -423,10 +429,13 @@ export function carFigure(topics: CarTopic[]): Element | null {
     const topic = topics.find((topic) => topic.tag === tag)
     return topic ? hotspots(topic, PARTS[tag]) : []
   })
-  // 고른 주제의 선과 목록을 켜는 규칙. 주제는 구역 표가 정하므로 여기서 만든다.
+  // 고른 주제를 켜는 규칙과, 이름표나 부품을 가리킬 때 짝을 함께 켜는 규칙. 주제는 구역 표가 정하므로 여기서 만든다.
   const rules = topics.map(({ tag }) => {
     const id = topicId(tag)
-    return `.front-car:has(#front-car-${id}:checked) [data-topic=${id}]{--front-car-on:var(--blueprint-hot);--front-car-lead:2;--front-car-shown:visible;--front-car-flow:front-car-flow}`
+    return [
+      `.front-car:has([data-topic=${id}]:hover) [data-topic=${id}]{--front-car-on:var(--region)}`,
+      `.front-car:has(#front-car-${id}:checked) [data-topic=${id}]{--front-car-on:var(--region);--front-car-tint:14%;--front-car-beam:26%;--front-car-lead:1.75;--front-car-shown:visible;--front-car-flow:front-car-flow}`,
+    ].join("\n")
   })
   return el("div", { className: ["front-car"] }, [
     el("style", {}, [text(rules.join("\n"))]),
