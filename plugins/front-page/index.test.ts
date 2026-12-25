@@ -76,9 +76,11 @@ describe("frontPage의 주제별 페이지", () => {
     const linked = (slug: string, ...links: string[]) => ({ ...page(slug, "network/can"), links })
     const { topicPages } = frontPage({
       pages: [
-        linked("나", "다"),
-        linked("가", "다", "다"),
-        linked("다", "다"),
+        // 다: 두 페이지에서 한 번씩, 가: 한 페이지에서 세 번, 나: 제 링크뿐
+        linked("가", "다"),
+        linked("나", "다", "나", "가", "가", "가"),
+        linked("다"),
+        linked("각"),
         // 대문, 태그 목록, 주간 소식의 링크는 세지 않는다
         { ...page("index"), links: ["나"] },
         { ...page("tags/network/can"), links: ["나"] },
@@ -87,7 +89,7 @@ describe("frontPage의 주제별 페이지", () => {
     })
     assert.deepStrictEqual(
       topicPages["network/can"].map(({ slug }) => slug),
-      ["다", "가", "나"],
+      ["다", "가", "각", "나"],
     )
   })
 })

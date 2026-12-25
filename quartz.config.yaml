@@ -234,7 +234,7 @@ plugins:
     enabled: false
   - source: "@quartz-community/content-page"
     enabled: true
-  # 대문만 그리는 페이지 타입이다. 구역 표에 구역 색과 주제별 페이지 수를 붙인다(plugins/front-page).
+  # 대문만 그리는 페이지 타입이다. 구역 표로 전장 배치도를 그린다(plugins/front-page).
   - source: ./plugins/front-page
     enabled: true
   # 주간 소식(content/news/)을 읽어 발행일 순 목록과 지난 호 목록으로 그린다(plugins/weekly-news).

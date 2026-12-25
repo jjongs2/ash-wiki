@@ -18,6 +18,9 @@ export interface CarTopic {
   pages: { title: string; href: string; slug: string }[] // 보일 차례대로
 }
 
+// 처음에 골라 두는 주제
+const FIRST = "network/can"
+
 // 고른 주제마다 보이는 문서 수. 3단(넓은 칸)과 2단(좁은 칸)에서 줄이 꽉 찬다.
 export const CAR_PAGES_SHOWN = 12
 
@@ -404,11 +407,11 @@ function panel(topic: CarTopic): Element {
  * 전장 배치도를 그린다. topics는 구역 표에 적은 차례다.
  * - 부품이 있는 주제는 도면에, 없는 주제는 도면 아래 표제란에 선다. 새 주제는 부품을 정하기 전에도 표제란에서
  *   고를 수 있다. 부품이 있는데 구역 표에 없는 주제는 그림만 남고 이름표가 없다.
- * - 처음에는 first를 골라 두고, 구역 표에 없으면 첫 주제를 고른다.
+ * - 처음에는 FIRST를 골라 두고, 구역 표에 없으면 첫 주제를 고른다.
  */
-export function carFigure(topics: CarTopic[], first = "network/can"): Element | null {
+export function carFigure(topics: CarTopic[]): Element | null {
   if (topics.length === 0) return null
-  const chosen = topics.find((topic) => topic.tag === first) ?? topics[0]
+  const chosen = topics.find((topic) => topic.tag === FIRST) ?? topics[0]
   const placed = topics.filter((topic) => PARTS[topic.tag])
   const row = (side: "up" | "down") =>
     placed
@@ -427,19 +430,23 @@ export function carFigure(topics: CarTopic[], first = "network/can"): Element | 
   })
   return el("div", { className: ["front-car"] }, [
     el("style", {}, [text(rules.join("\n"))]),
-    el("div", { className: ["front-car-sheet"], role: "radiogroup", ariaLabel: "주제" }, [
-      el("div", { className: ["front-car-drawing"] }, [
-        drawing(WIDE, topics),
-        drawing(TALL, topics),
-        ...spots,
-        ...labels(row("up")),
-        ...labels(row("down")),
+    // 검색 미리보기가 대문을 같은 문서에 한 벌 더 넣어도 단추가 한 묶음이 되지 않게 form으로 가른다. dialog 밖의
+    // method="dialog"는 Enter를 눌러도 아무 데도 보내지 않는다.
+    el("form", { className: ["front-car-sheet"], method: "dialog" }, [
+      el("div", { role: "radiogroup", ariaLabel: "주제" }, [
+        el("div", { className: ["front-car-drawing"] }, [
+          drawing(WIDE, topics),
+          drawing(TALL, topics),
+          ...spots,
+          ...labels(row("up")),
+          ...labels(row("down")),
+        ]),
+        el(
+          "div",
+          { className: ["front-car-titleblock"] },
+          labels(topics.filter((topic) => !PARTS[topic.tag])),
+        ),
       ]),
-      el(
-        "div",
-        { className: ["front-car-titleblock"] },
-        labels(topics.filter((topic) => !PARTS[topic.tag])),
-      ),
     ]),
     el("div", { className: ["front-car-panels"] }, topics.map(panel)),
   ])

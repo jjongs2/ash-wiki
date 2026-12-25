@@ -1,9 +1,9 @@
-// ash-wiki: 대문(index)만 그리는 페이지 타입 로컬 플러그인이다. 대문의 구역 표에 빌드할 때 구역 색과 주제별
-// 페이지 수를 붙이고, 본문 아래에 주간 소식과 최근 변경을 그린다. 대문의 배치는 docs/engine.md의 대문 절에
+// ash-wiki: 대문(index)만 그리는 페이지 타입 로컬 플러그인이다. 빌드할 때 대문의 구역 표로 전장 배치도(car.ts)를
+// 그리고, 표에 구역 색과 주제별 페이지 수를 붙여 그 아래에 접고, 본문 아래에 주간 소식과 최근 변경을 그린다. 대문의 배치는 docs/engine.md의 대문 절에
 // 있다.
 //
-// 계산 규칙은 순수 함수 frontPage 하나에 모은다. 페이지 목록, 주간 소식 목록, 커밋 목록을 받아 주제별 페이지
-// 수, 최신 호와 그 주요 소식, 최근 변경 묶음을 돌려준다. 주간 소식 목록은 weekly-news 플러그인이 주간 소식
+// 계산 규칙은 순수 함수 frontPage 하나에 모은다. 페이지 목록, 주간 소식 목록, 커밋 목록을 받아 주제별 페이지와
+// 그 수, 최신 호와 그 주요 소식, 최근 변경 묶음을 돌려준다. 주간 소식 목록은 weekly-news 플러그인이 주간 소식
 // 파일마다 vfile 데이터(weeklyNews)에 둔 소식 항목에서 만든다. 커밋 목록은 그릴 때 content 폴더의 git 기록에서
 // 읽는다(전체 기록과 시간대는 docs/deploy.md). 저장소 밖에서 빌드하면(콘텐츠 검사기의 픽스처) 최근 변경을
 // 그리지 않는다.
@@ -37,7 +37,7 @@ const { carFigure }: typeof import("./car") = await import(
 export const manifest = {
   name: "front-page",
   displayName: "Front page",
-  description: "대문의 구역 표에 구역 색과 주제별 페이지 수를 붙이고 최근 변경을 그린다",
+  description: "대문의 전장 배치도, 구역 표, 주간 소식, 최근 변경을 그린다",
   version: "1.0.0",
   category: "pageType",
 }
